@@ -692,7 +692,7 @@ body[data-frame="lace"] .bg-frame, body[data-frame="ribbon"] .bg-frame { filter:
   outline: none; border-color: rgba(201, 167, 232, .7); box-shadow: inset 0 0 12px rgba(122, 79, 163, .3), 0 0 12px rgba(201, 167, 232, .35);
 }
 .spell-list {
-  position: absolute; z-index: 50; left: 0; top: calc(100% + 6px); min-width: 100%; margin: 0; padding: 6px 0; list-style: none;
+  position: absolute; z-index: 50; left: 0; top: calc(100% + 6px); min-width: 100%; margin: 0; padding: 4px 0; list-style: none;
   border-radius: 10px; border: 1px solid rgba(201, 167, 232, .3);
   background:
     radial-gradient(120% 80% at 50% 0%, rgba(214, 190, 240, .12), transparent 70%),
@@ -702,12 +702,17 @@ body[data-frame="lace"] .bg-frame, body[data-frame="ribbon"] .bg-frame { filter:
   animation: spellopen .18s ease-out;
 }
 @keyframes spellopen { from { opacity: 0; transform: translateY(-4px); } }
+/* options line up exactly with the text in the button above; the current one gets a glow and a ☾ on the right */
 .spell-list li {
-  position: relative; padding: 6px 16px 6px 28px; white-space: nowrap;
-  font-family: var(--f-label); font-weight: 700; font-size: 1.05rem; color: rgba(233, 220, 245, .8);
+  position: relative; padding: 6px 30px 6px 8px; margin: 0 4px; border-radius: 6px; white-space: nowrap;
+  font-family: var(--f-label); font-weight: 700; font-size: 1.05rem; color: rgba(233, 220, 245, .75);
   cursor: var(--cur-hover); transition: color .2s, background .2s, text-shadow .2s;
 }
-.spell-list li:hover { color: #f4ecfb; background: linear-gradient(90deg, rgba(122, 79, 163, .45), rgba(122, 79, 163, .08)); text-shadow: 0 0 8px rgba(201, 167, 232, .7); }
-.spell-list li[aria-selected="true"] { color: var(--lilac); }
-.spell-list li[aria-selected="true"]::before { content: "☾"; position: absolute; left: 10px; top: 50%; transform: translateY(-52%); font-size: .85rem; color: var(--lilac); text-shadow: 0 0 6px var(--lilac); }
+.spell-list li:hover { color: #f4ecfb; background: rgba(122, 79, 163, .3); text-shadow: 0 0 8px rgba(201, 167, 232, .7); }
+.spell-list li[aria-selected="true"] { color: #f4ecfb; text-shadow: 0 0 8px rgba(201, 167, 232, .6); }
+.spell-list li[aria-selected="true"]::after {
+  content: "☾"; position: absolute; right: 8px; top: 50%; transform: translateY(-52%);
+  font-size: .85rem; color: var(--lilac); text-shadow: 0 0 6px var(--lilac);
+}
+.spell-list li + li { border-top: 1px solid rgba(201, 167, 232, .08); }
 .fields .spell-select { display: block; }
