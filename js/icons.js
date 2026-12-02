@@ -231,11 +231,31 @@ window.CutPaper = (() => {
       `<path d="M24 36q7-12 21-15" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
   }
 
+  /* corner vine: grows along both edges of a frame from the corner (drawn for top-left, mirrored
+     for the others), with leaves, curling tendrils, thorns, a berry at one end and a star at the other */
+  const leaf = (x, y, deg, len = 7) =>
+    `<path transform="translate(${x} ${y}) rotate(${deg})" d="M0 0Q${len * .45} ${-len * .38} ${len} 0Q${len * .45} ${len * .38} 0 0Z"/>`;
   const CORNER =
-    `<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">` +
-    `<path d="M5 55C5 30 15 9 42 5"/><path d="M5 55C15 42 27 38 35 43C41 47 37 55 31 53C27 51 29 47 32 47"/>` +
-    `<path d="M6 32C12 30 16 24 14 20C12 17 9 19 10 21"/></g>` +
-    `<g fill="currentColor"><path d="${star(50, 6, 5.5)}"/><circle cx="5" cy="55" r="3.2"/></g></svg>`;
+    `<svg viewBox="0 0 120 120" aria-hidden="true">` +
+    `<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">` +
+    // main stem: up the left edge, a turn through the corner, out along the top edge, tapering
+    `<path stroke-width="2.4" d="M12 112C8 98 15 88 11 74C8 62 14 52 12 40C11 28 13 18 20 14C26 10 34 11 42 12"/>` +
+    `<path stroke-width="1.8" d="M42 12C54 13 62 7 74 9C84 11 92 13 104 10"/>` +
+    `<path stroke-width="1.2" d="M104 10C108 9 111 8 113 6"/>` +
+    // tendrils curling inward
+    `<path stroke-width="1.3" d="M12 56C18 54 23 49 22 44C21 40 17 40 17 43C17 45 19 46 20 45"/>` +
+    `<path stroke-width="1.3" d="M58 10C60 16 66 20 70 18C73 16 72 13 70 13C68 13 68 15 69 16"/>` +
+    // a spiral held in the crook of the corner
+    `<path stroke-width="1.5" d="M20 14C24 20 30 24 34 22C38 20 37 15 33 15C30 15 29 18 31 19"/>` +
+    // tiny thorns
+    `<path stroke-width="1.1" d="M10 88L6 85M13 66L17 63M86 12L89 16M28 12L26 8"/>` +
+    `</g>` +
+    `<g fill="currentColor">` +
+    leaf(11, 96, 200, 8) + leaf(12, 80, -20, 7) + leaf(11, 47, 195, 7) + leaf(13, 30, -35, 6) +
+    leaf(48, 12, -95, 7) + leaf(78, 10, 95, 7) + leaf(95, 12, -80, 6) +
+    `<circle cx="12" cy="113" r="2.6"/><circle cx="7.5" cy="109" r="1.5"/>` +   // berries at the stem's foot
+    `<path d="${star(114, 6, 5)}"/>` +                                            // a star at the tip
+    `</g></svg>`;
 
   return { svg, seal, star, CORNER, ICONS, valid, label, keys: STICKERS.filter((n) => n !== 'icn09').map((n) => 'st:' + n) };
 })();
