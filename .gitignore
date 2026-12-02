@@ -8,3 +8,6 @@ deploy/
 Thumbs.db
 node_modules/
 .netlify/
+# local secrets (the real passcode lives in Netlify settings)
+.env
+.env.*
