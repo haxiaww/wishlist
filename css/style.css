@@ -284,6 +284,7 @@ body:not([data-flutter="none"]) .flutter { display: block; }
 .toolbar {
   flex: none; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 12px 22px; border-bottom: 1px dashed rgba(243, 234, 216, .25);
+  background: linear-gradient(180deg, rgba(14, 6, 20, .55), rgba(14, 6, 20, .25));
 }
 .tabs { display: flex; gap: 4px; }
 .tabs button {
@@ -396,7 +397,8 @@ dialog[open] { animation: pop .2s ease-out; }
 dialog::backdrop { background: rgba(14, 6, 20, .72); backdrop-filter: blur(3px); }
 .frame { position: relative; padding: 26px 30px 24px; max-height: calc(100vh - 60px); overflow: auto; }
 /* pop-ups: a page from a grimoire - damask under candlelight, an ornament under the title, a familiar perched on top */
-dialog .frame {
+/* pop-ups and wishlist windows: a page from a grimoire, damask under candlelight */
+dialog .frame, .win {
   background:
     radial-gradient(90% 50% at 50% 0%, rgba(214, 190, 240, .16), transparent 70%),
     radial-gradient(140% 100% at 50% 50%, rgba(14, 6, 20, .55), rgba(14, 6, 20, .92) 100%),
