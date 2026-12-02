@@ -664,7 +664,8 @@ body[data-frame="engraved"] .bg-frame { display: block; border: solid; border-im
 body[data-frame="chalk"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/chalk.webp") 230 300 / 115px 150px / 0 space; }
 body[data-frame="roselace"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/roselace.webp") 300 / 120px / 0 round; }
 body[data-frame="spirals"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/spirals.webp") 400 / 120px / 0 round; }
-/* black lace: one seamless strip (a run of lace + its mirror), laid along all four edges */
+/* black lace: one seamless strip (a run of lace + its mirror), laid along all four edges,
+   with a soft plum shadow so the scalloped edge melts into the wallpaper */
 body[data-frame="lace"] .bg-frame {
   display: block;
   background:
@@ -678,7 +679,7 @@ body[data-frame="engraved"], body[data-frame="chalk"], body[data-frame="roselace
 body[data-frame="lace"], body[data-frame="ribbon"] { --fpad: 40px; }
 body[data-frame="vines"] { --fpad: 14px; }
 /* keep the lace plum, never bright white */
-body[data-frame="lace"] .bg-frame, body[data-frame="ribbon"] .bg-frame { filter: brightness(.62) sepia(.5) hue-rotate(225deg) saturate(1.6); }
+body[data-frame="lace"] .bg-frame, body[data-frame="ribbon"] .bg-frame { filter: brightness(.62) sepia(.5) hue-rotate(225deg) saturate(1.6) drop-shadow(0 0 6px rgba(8, 3, 14, .7)); }
 /* the frame picker reads like the other menu words: no box, just "frame · black lace ▾" */
 .menubar .frame-pick { display: inline-flex; align-items: center; gap: 4px; }
 .frame-pick select {
