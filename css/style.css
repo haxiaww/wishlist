@@ -40,7 +40,7 @@ input, textarea { cursor: text; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 ::selection { background: var(--orchid); color: var(--bone); }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(201, 167, 232, .45), 0 0 14px rgba(201, 167, 232, .5); }
 .defs { position: absolute; }
 
 /* ---------- wallpaper + sky ---------- */
@@ -518,6 +518,13 @@ dialog .dialog-actions {
 }
 .icon-grid svg, .icon-grid img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .icon-grid { max-height: 300px; overflow: auto; padding: 4px 4px 10px; }
+/* new/edit wishlist pop-up: title, name and buttons stay put; only the sticker grid scrolls */
+#listForm { display: flex; flex-direction: column; overflow: hidden; max-height: calc(100vh - 60px); }
+#listForm > h2, #listForm > .sub { flex: none; }
+#listForm .fields { flex: 1 1 auto; min-height: 0; }
+#listForm .fields > * { flex: none; }
+#listForm .icon-grid { flex: 1 1 auto; min-height: 90px; max-height: none; }
+#listForm .dialog-actions { position: static; flex: none; margin: 14px 0 0; padding: 0; background: none; }
 .icon-grid img { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); }
 .own-icon { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
 .own-icon label.btn { font-family: var(--f-body); font-size: .95rem; flex-direction: row; display: inline-block; }
