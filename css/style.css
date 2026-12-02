@@ -666,16 +666,7 @@ body[data-frame="engraved"] .bg-frame { display: block; border: solid; border-im
 body[data-frame="chalk"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/chalk.webp") 230 300 / 115px 150px / 0 space; }
 body[data-frame="roselace"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/roselace.webp") 300 / 120px / 0 round; }
 body[data-frame="spirals"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/spirals.webp") 400 / 120px / 0 round; }
-/* black lace: one seamless strip (a run of lace + its mirror), laid along all four edges,
-   with a soft plum shadow so the scalloped edge melts into the wallpaper */
-body[data-frame="lace"] .bg-frame {
-  display: block;
-  background:
-    url("../assets/frames/lace-top.webp") center top / auto 84px repeat-x,
-    url("../assets/frames/lace-bottom.webp") center bottom / auto 84px repeat-x,
-    url("../assets/frames/lace-left.webp") left center / 84px auto repeat-y,
-    url("../assets/frames/lace-right.webp") right center / 84px auto repeat-y;
-}
+body[data-frame="lace"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/lace-soft.webp") 230 260 / 70px 80px / 0 round; }
 body[data-frame="ribbon"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/ribbon.webp") 140 155 / 52px 58px / 0 round; }
 body[data-frame="engraved"], body[data-frame="chalk"], body[data-frame="roselace"], body[data-frame="spirals"] { --fpad: 56px; }
 body[data-frame="lace"], body[data-frame="ribbon"] { --fpad: 40px; }
@@ -720,7 +711,6 @@ body[data-frame="lace"] .bg-frame, body[data-frame="ribbon"] .bg-frame { filter:
   dialog .corner,   .sky .hill, .sky .shade-img { opacity: .5; }
   .flutter { display: none !important; }
   .bg-frame { border-image-width: 40px !important; background-size: 150px !important; }
-  body[data-frame="lace"] .bg-frame { background-size: auto 48px, auto 48px, 48px auto, 48px auto !important; }
 
 }
 
@@ -845,11 +835,11 @@ dialog.ask .frame::before { display: none; }
 
 /* ---------- lace on the velvet pop-ups (LOOK.hem) ---------- */
 dialog::before, dialog::after { content: none; position: absolute; pointer-events: none;
-  filter: brightness(.7) sepia(.4) hue-rotate(225deg) saturate(1.5) drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); }
+  filter: brightness(.62) sepia(.5) hue-rotate(225deg) saturate(1.6) drop-shadow(0 0 6px rgba(8, 3, 14, .7)); }
 /* A: hanging hem, scallops falling below the bottom edge, tucked behind the velvet */
 body[data-hem="hang"] dialog::after, body[data-hem="both"] dialog::after, body[data-hem="petticoat"] dialog::after {
-  content: ""; left: 16px; right: 16px; top: 100%; height: 52px; margin-top: -16px; z-index: -1;
-  background: url("../assets/frames/lace-top.webp") center top / auto 52px repeat-x;
+  content: ""; left: 16px; right: 16px; top: 100%; height: 76px; margin-top: -24px; z-index: -1;
+  background: url("../assets/frames/lace-top.webp") center top / auto 76px repeat-x;
 }
 /* C: a second, longer and darker layer of lace behind the first */
 body[data-hem="petticoat"] dialog::before {
