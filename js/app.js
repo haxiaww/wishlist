@@ -556,23 +556,7 @@
 
   function paintChoice() {
     for (const b of $$('button', iconGrid)) b.setAttribute('aria-pressed', String(!listChoice.img && b.dataset.icon === listChoice.icon));
-    const p = $('#listPreview');
-    p.hidden = !listChoice.img;
-    if (listChoice.img) p.src = listChoice.img;
-    $('#ownIcon').classList.toggle('on', !!listChoice.img);
   }
-
-  $('#listFile').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      listChoice = { icon: listChoice.icon, img: await readImage(file, 256) };
-      paintChoice();
-    } catch (err) {
-      toast(err.message);
-    }
-  });
 
   function openListDialog(list) {
     editingList = list || null;

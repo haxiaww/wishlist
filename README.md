@@ -6,7 +6,7 @@ A whimsigoth wishlist desktop. Plain HTML/CSS/JS, so there's nothing to build or
 - **Open** `index.html` in a browser.
 - **Click an icon** to open that wishlist. **Drag icons** to move them; the positions are saved.
 - **✧ conjure a wish**: add an image (drop it in, paste it, or choose a file), a title, link, price, note, and how badly you want it (1–5 moons).
-- **+ new wishlist** (or the wax seal): name it, then pick a sticker icon or upload your own PNG.
+- **+ new wishlist** (or the wax seal): name it, then pick a sticker icon.
 - On a card: **✧ came true** moves it to the "came true" tab, **✎** edits it, **✕** banishes it.
 - **✎ edit** in a window's title bar renames the wishlist, changes its icon, or deletes it.
 

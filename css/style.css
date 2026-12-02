@@ -499,9 +499,6 @@ dialog .dialog-actions {
   position: sticky; bottom: -24px; z-index: 4; margin: 18px -30px -24px; padding: 16px 30px 20px;
   background: linear-gradient(180deg, rgba(14, 6, 20, 0), rgba(14, 6, 20, .92) 32%, rgba(14, 6, 20, .97));
 }
-.dialog-actions .own-icon { margin-right: auto; display: flex; align-items: center; gap: 10px; }
-.dialog-actions .own-icon + .btn.danger:not([hidden]) { margin-right: 0; }
-.dialog-actions .own-icon ~ .spacer { display: none; }
 .spacer { flex: 1; }
 
 .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; }
@@ -526,13 +523,6 @@ dialog .dialog-actions {
 #listForm .icon-grid { flex: 1 1 auto; min-height: 90px; max-height: none; }
 #listForm .dialog-actions { position: static; flex: none; margin: 14px 0 0; padding: 0; background: none; }
 .icon-grid img { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); }
-.own-icon { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
-.own-icon label.btn { font-family: var(--f-body); font-size: .95rem; flex-direction: row; display: inline-block; }
-.own-icon img {
-  width: 64px; height: 64px; object-fit: contain; padding: 4px; border-radius: 8px;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55));
-}
-.own-icon.on img { filter: drop-shadow(0 0 8px rgba(201, 167, 232, .75)); }
 
 .ask { width: min(420px, calc(100vw - 40px)); }
 .ask p { margin: 4px 0 0; text-align: center; font-family: var(--f-label); font-size: 1.35rem; color: var(--bone); }
