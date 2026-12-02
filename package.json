@@ -1,0 +1,9 @@
+{
+  "name": "wishlist",
+  "private": true,
+  "type": "module",
+  "description": "Whimsigoth wishlist. Static site + two Netlify Functions (netlify/functions) backed by Netlify Blobs.",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.0"
+  }
+}

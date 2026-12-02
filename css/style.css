@@ -414,7 +414,7 @@ dialog {
 dialog[open] { animation: pop .2s ease-out; }
 dialog::backdrop { background: rgba(14, 6, 20, .72); backdrop-filter: blur(3px); }
 .frame { position: relative; padding: 26px 30px 24px; max-height: calc(100vh - 60px); overflow: auto; }
-/* pop-ups: a page from a grimoire - damask under candlelight, an ornament under the title, a familiar perched on top */
+/* pop-ups: a page from a grimoire - damask under candlelight, an ornament under the title */
 /* pop-ups and wishlist windows: a page from a grimoire, damask under candlelight */
 dialog .frame, .win {
   background:
@@ -427,9 +427,6 @@ dialog .frame, .win {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16'%3E%3Cg fill='none' stroke='%23c9a7e8' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M8 8H96M144 8H232' opacity='.7'/%3E%3Cpath d='M96 8q6-6 10 0q-4 5-8 1M144 8q-6-6-10 0q4 5 8 1'/%3E%3Cpath d='M4 8q-2-3 1-4M236 8q2-3-1-4'/%3E%3C/g%3E%3Cpath d='M123 2a6 6 0 1 0 0 12a7.5 7.5 0 0 1 0-12z' fill='%23e6dcf2'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .frame .sub { margin: -10px 0 18px; text-align: center; font-family: var(--f-hand); font-size: 1.2rem; color: rgba(201, 167, 232, .75); }
-.perch { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 0 1.5px rgba(201, 167, 232, .6)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
-.perch-raven { width: 92px; right: 34px; top: -112px; }
-.perch-star { width: 34px; right: -14px; top: -40px; }
 dialog .frame input[type="text"], dialog .frame textarea {
   background: rgba(14, 6, 20, .35); border-radius: 0;
   border-bottom: 1px solid rgba(201, 167, 232, .45);
@@ -666,8 +663,7 @@ body[data-frame="lace"] .bg-frame, body[data-frame="ribbon"] .bg-frame { filter:
   .form-grid { grid-template-columns: 1fr; }
   .drop { aspect-ratio: auto; min-height: 150px; }
   .frame { padding: 20px 16px; }
-  dialog .corner, .perch { display: none; }
-  .sky .hill, .sky .shade-img { opacity: .5; }
+  dialog .corner,   .sky .hill, .sky .shade-img { opacity: .5; }
   .flutter { display: none !important; }
   .bg-frame { border-image-width: 40px !important; background-size: 150px !important; }
 
@@ -716,3 +712,23 @@ body[data-frame="lace"] .bg-frame, body[data-frame="ribbon"] .bg-frame { filter:
 }
 .spell-list li + li { border-top: 1px solid rgba(201, 167, 232, .08); }
 .fields .spell-select { display: block; }
+
+/* ---------- online: read-only for visitors, a tiny key to unlock editing ---------- */
+body.readonly .icon.new, body.readonly .edit-list, body.readonly .add-here,
+body.readonly .card-actions button { display: none !important; }
+body.readonly .icon { cursor: var(--cur-hover); }
+.key-btn {
+  position: fixed; left: 14px; bottom: 12px; z-index: 900; width: 34px; height: 34px; padding: 6px;
+  border: 0; border-radius: 50%; background: rgba(14, 6, 20, .55); opacity: .35; transition: opacity .3s, box-shadow .3s;
+}
+.key-btn:hover, .key-btn:focus-visible { opacity: 1; box-shadow: 0 0 14px rgba(201, 167, 232, .55); }
+.key-btn.on { opacity: .8; }
+.key-btn svg { width: 100%; height: 100%; fill: none; stroke: var(--lilac); stroke-width: 1.6; stroke-linecap: round; }
+.key-btn.on svg { stroke: #f4ecfb; filter: drop-shadow(0 0 4px var(--lilac)); }
+#passDialog { width: min(420px, calc(100vw - 40px)); }
+#passForm input[type="password"] {
+  font-family: var(--f-body); font-size: 1.1rem; letter-spacing: .2em; color: var(--mist);
+  background: rgba(14, 6, 20, .35); border: 0; border-bottom: 1px solid rgba(201, 167, 232, .45); padding: 8px;
+}
+#passForm input[type="password"]:focus { outline: none; border-bottom-color: var(--lilac); box-shadow: 0 6px 14px -8px rgba(201, 167, 232, .6); }
+.pass-err { min-height: 1.2em; margin: 4px 0 0; font-family: var(--f-hand); font-size: 1.1rem; color: #e9a6c8; }

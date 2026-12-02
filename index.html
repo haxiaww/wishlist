@@ -74,7 +74,6 @@
 
   <!-- add / edit a wish -->
   <dialog id="wishDialog" aria-labelledby="wishDialogTitle">
-    <img class="perch perch-raven" src="assets/decor/corner-raven.webp" alt="">
     <form id="wishForm" class="frame" novalidate>
       <h2 id="wishDialogTitle">conjure a wish</h2>
       <p class="sub">write it into the grimoire, by candlelight</p>
@@ -128,7 +127,6 @@
 
   <!-- yes / no -->
   <dialog id="askDialog" class="ask">
-    <img class="perch perch-star" src="assets/decor/corner-star-north.webp" alt="">
     <form method="dialog" class="frame">
       <p id="askText"></p>
       <div class="dialog-actions">
@@ -137,6 +135,25 @@
       </div>
     </form>
   </dialog>
+
+  <dialog id="passDialog" class="ask" aria-labelledby="passTitle">
+    <form id="passForm" class="frame" novalidate>
+      <h2 id="passTitle">unlock</h2>
+      <p class="sub">whisper the passcode to edit your wishes</p>
+      <div class="fields">
+        <label>passcode<input type="password" name="code" autocomplete="current-password" required></label>
+        <p class="pass-err" id="passErr" role="alert"></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>never mind</button>
+        <button type="submit" class="btn">✧ unlock</button>
+      </div>
+    </form>
+  </dialog>
+
+  <button type="button" class="key-btn" id="keyBtn" hidden aria-label="unlock editing">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.2"/><circle cx="7.5" cy="12" r="1.6"/><path d="M11.7 12H22M18 12v3.2M20.6 12v2.2"/></svg>
+  </button>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <canvas id="trail" aria-hidden="true"></canvas>

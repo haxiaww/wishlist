@@ -40,7 +40,7 @@
     if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
     return /^https?:\/\//i.test(u) ? u : '';
   }
-  const safeImg = (u) => (/^data:image\//i.test(String(u || '')) ? u : safeLink(u));
+  const safeImg = (u) => (/^data:image\//i.test(String(u || '')) || /^\/api\/img\?k=[a-f0-9]{64}$/.test(String(u || '')) ? u : safeLink(u));
   const priceNum = (p) => {
     const m = String(p || '').replace(/,/g, '').match(/\d+(\.\d+)?/);
     return m ? parseFloat(m[0]) : null;
@@ -63,8 +63,70 @@
   const getList = (id) => state.lists.find((l) => l.id === id);
   const getWish = (id) => state.wishes.find((w) => w.id === id);
 
+  /* ---------- where the wishlist lives ----------
+     online  (on Netlify): one shared wishlist for everyone, read-only until unlocked with the passcode
+     local   (no server, e.g. a plain localhost preview): saved in this browser only, always editable */
+  let mode = 'local';
+  let passcode = '';
+  const canEdit = () => mode === 'local' || !!passcode;
+
+  function applyAccess() {
+    document.body.classList.toggle('readonly', !canEdit());
+    document.body.classList.toggle('online', mode === 'online');
+    const k = $('#keyBtn');
+    if (k) { k.hidden = mode !== 'online'; k.title = passcode ? 'editing unlocked (click to lock)' : 'unlock editing'; k.classList.toggle('on', !!passcode); }
+  }
+
+  const api = (path, opts = {}) => fetch(path, {
+    ...opts, headers: { ...(opts.headers || {}), ...(passcode ? { 'x-passcode': passcode } : {}) },
+  });
+
+  // photos are uploaded once (content-addressed) and the wishlist stores their /api/img link
+  async function uploadImages() {
+    for (const o of [...state.lists, ...state.wishes]) {
+      if (!o.img || !o.img.startsWith('data:')) continue;
+      const r = await api('/api/img', { method: 'POST', body: o.img });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'image upload failed');
+      o.img = j.url;
+    }
+  }
+
+  let saveTimer = null, saving = Promise.resolve();
+  function pushOnline() {
+    saving = saving.then(async () => {
+      try {
+        await uploadImages();
+        const r = await api('/api/wishes', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state }) });
+        if (r.status === 401) { lock(); throw new Error('the passcode no longer works'); }
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+        renderAll();
+      } catch (err) { toast('could not save ☹ ' + err.message); }
+    });
+    return saving;
+  }
+
   function save() {
-    return Store.set('state', state).catch((err) => toast('could not save ☹ ' + err.message));
+    if (mode === 'local') return Store.set('state', state).catch((err) => toast('could not save ☹ ' + err.message));
+    if (!passcode) return Promise.resolve();
+    clearTimeout(saveTimer);
+    return new Promise((res) => { saveTimer = setTimeout(() => pushOnline().then(res), 400); });
+  }
+
+  async function tryUnlock(code) {
+    const prev = passcode;
+    passcode = code;
+    const r = await api('/api/wishes', { method: 'POST' }).catch(() => null);
+    if (r && r.ok) { localStorage.setItem('wg:pass', code); applyAccess(); renderAll(); return true; }
+    passcode = prev;
+    const j = r ? await r.json().catch(() => ({})) : {};
+    throw new Error(j.error || 'could not reach the server');
+  }
+  function lock() {
+    passcode = '';
+    localStorage.removeItem('wg:pass');
+    applyAccess();
+    renderAll();
   }
 
   /* ---------- toast + ask ---------- */
@@ -146,7 +208,7 @@
   function draggable(el, pos, onOpen) {
     let start = null, moved = false;
     el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || mobile.matches) return;
+      if (e.button !== 0 || mobile.matches || !canEdit()) return; // visitors can open icons, not move them
       start = { x: e.clientX, y: e.clientY, l: el.offsetLeft, t: el.offsetTop };
       moved = false;
       el.setPointerCapture(e.pointerId);
@@ -398,7 +460,7 @@
 
   async function onCardClick(e) {
     const b = e.target.closest('button[data-act]');
-    if (!b) return;
+    if (!b || !canEdit()) return;
     const wish = getWish(b.closest('.card').dataset.id);
     if (!wish) return;
     const act = b.dataset.act;
@@ -470,6 +532,7 @@
   }
 
   function openWishDialog(listId, wish) {
+    if (!canEdit()) return;
     if (!state.lists.length) { toast('make a wishlist first ☾'); openListDialog(); return; }
     editingWish = wish || null;
     pendingImg = wish?.img || null;
@@ -559,6 +622,7 @@
   }
 
   function openListDialog(list) {
+    if (!canEdit()) return;
     editingList = list || null;
     lf.reset();
     lf.name.value = list?.name || '';
@@ -761,11 +825,60 @@
   }
 
   async function boot() {
-    const saved = await Store.get('state').catch(() => null);
-    state = saved ? normalise(saved) : DEFAULT();
+    // online if the Netlify function answers; otherwise this is a plain local preview
+    let remote;
+    try {
+      const r = await fetch('/api/wishes', { cache: 'no-store' });
+      if (r.ok && (r.headers.get('content-type') || '').includes('json')) remote = await r.json();
+    } catch { /* no server: local mode */ }
+    if (remote) {
+      mode = 'online';
+      state = remote.state ? normalise(remote.state) : DEFAULT();
+      const kept = localStorage.getItem('wg:pass');
+      if (kept) await tryUnlock(kept).catch(() => localStorage.removeItem('wg:pass'));
+    } else {
+      const saved = await Store.get('state').catch(() => null);
+      state = saved ? normalise(saved) : DEFAULT();
+      navigator.storage?.persist?.().catch(() => {});
+    }
+    applyAccess();
     paintSky();
     renderDesktop();
-    navigator.storage?.persist?.().catch(() => {});
   }
+
+  /* ---------- the little key: unlock / lock editing ---------- */
+  const pd = $('#passDialog');
+  $('#keyBtn').addEventListener('click', async () => {
+    if (passcode) {
+      if (await ask('lock editing on this device? (visitors only ever see the read-only wishlist)', 'lock', 'keep unlocked')) { lock(); toast('locked ☾'); }
+      return;
+    }
+    $('#passForm').reset();
+    $('#passErr').textContent = '';
+    pd.showModal();
+  });
+  $('#passForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = $('#passForm').code.value;
+    if (!code) return;
+    $('#passErr').textContent = '…';
+    try {
+      await tryUnlock(code);
+      pd.close();
+      toast('✧ unlocked: you can edit now ✧');
+      // first time online: offer to bring up wishes that were saved in this browser before
+      const local = await Store.get('state').catch(() => null);
+      if (local && local.wishes?.length && !state.wishes.length &&
+          await ask(`this browser has ${local.wishes.length} wish${local.wishes.length === 1 ? '' : 'es'} saved from before. put them online?`, 'yes, bring them', 'no')) {
+        state = normalise(local);
+        renderDesktop();
+        await save();
+        toast('✧ your wishes are online ✧');
+      }
+    } catch (err) {
+      $('#passErr').textContent = err.message;
+    }
+  });
+
   boot();
 })();
