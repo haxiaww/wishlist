@@ -255,6 +255,12 @@ window.CutPaper = (() => {
     leaf(48, 12, -95, 7) + leaf(78, 10, 95, 7) + leaf(95, 12, -80, 6) +
     `<circle cx="12" cy="113" r="2.6"/><circle cx="7.5" cy="109" r="1.5"/>` +   // berries at the stem's foot
     `<path d="${star(114, 6, 5)}"/>` +                                            // a star at the tip
+    `</g>` +
+    // glass beads sewn along the vine (only shown on velvet pop-ups)
+    `<g class="beads">` +
+    [[9, 63, 'a'], [16, 34, 'c'], [24, 21, 'a'], [36, 9, 'c'], [64, 13, 'a'], [88, 8, 'c'], [5, 101, 'c']]
+      .map(([x, y, k]) => `<ellipse class="bead ${k}" cx="${x}" cy="${y}" rx="2.6" ry="3.4" transform="rotate(${(x * 7) % 50 - 25} ${x} ${y})"/>` +
+        `<circle class="glint" cx="${x - .9}" cy="${y - 1.2}" r=".8"/>`).join('') +
     `</g></svg>`;
 
   return { svg, seal, star, CORNER, ICONS, valid, label, keys: STICKERS.filter((n) => n !== 'icn09').map((n) => 'st:' + n) };
