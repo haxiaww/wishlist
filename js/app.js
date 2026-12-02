@@ -292,6 +292,7 @@
       b.addEventListener('click', () => { w.dataset.tab = b.dataset.tab; renderWindow(w); });
     }
     $('select', w).addEventListener('change', (e) => { w.dataset.sort = e.target.value; renderWindow(w); });
+    spellSelect($('select', w));
     $('.grid', w).addEventListener('click', onCardClick);
     dragWin(w);
 
@@ -475,6 +476,8 @@
     wf.reset();
     wf.listId.innerHTML = state.lists.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
     wf.listId.value = wish?.listId || (getList(listId) ? listId : state.lists[0].id);
+    if (!wf.listId._sync) spellSelect(wf.listId);
+    wf.listId._sync();
     wf.title.value = wish?.title || '';
     wf.link.value = wish?.link || '';
     wf.price.value = wish?.price || '';
@@ -645,6 +648,52 @@
       const x = (i * 37) % 120 - 10, y = (i * 53) % 115 - 5;
       return `<i class="dot${i % 3 ? '' : ' lit'}" style="left:${x}%;top:${y}%;--s:${2 + (i % 3)}px;--d:${(1.9 + (i % 5) * 0.3).toFixed(2)}s;--w:${(-i * 0.41).toFixed(2)}s"></i>`;
     }).join('');
+
+
+  /* ---------- spell-select: a themed dropdown over a hidden native <select> ----------
+     (native option lists can't be styled: they show the system's blue highlight) */
+  function spellSelect(sel) {
+    const wrap = document.createElement('span');
+    wrap.className = 'spell-select';
+    sel.before(wrap);
+    wrap.append(sel);
+    sel.classList.add('native');
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'spell-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    const list = document.createElement('ul');
+    list.className = 'spell-list';
+    list.setAttribute('role', 'listbox');
+    list.hidden = true;
+    wrap.append(btn, list);
+    const sync = () => { btn.textContent = sel.selectedOptions[0]?.textContent || ''; };
+    const close = () => { list.hidden = true; wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+    const pick = (v) => { sel.value = v; sync(); sel.dispatchEvent(new Event('change', { bubbles: true })); };
+    btn.addEventListener('click', () => {
+      if (!list.hidden) return close();
+      list.innerHTML = [...sel.options].map((o) =>
+        `<li role="option" data-v="${esc(o.value)}" aria-selected="${o.selected}">${esc(o.textContent)}</li>`).join('');
+      list.hidden = false; wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+    });
+    list.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) { pick(li.dataset.v); close(); btn.focus(); } });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const n = sel.options.length, i = (sel.selectedIndex + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+      pick(sel.options[i].value);
+      if (!list.hidden) { close(); btn.click(); }
+    });
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); e.preventDefault(); close(); btn.focus(); } });
+    sel._sync = sync;
+    sync();
+  }
+  // any click outside an open dropdown closes it
+  document.addEventListener('pointerdown', (e) => {
+    document.querySelectorAll('.spell-select.open').forEach((w) => { if (!w.contains(e.target)) w.querySelector('.spell-btn').click(); });
+  });
 
   /* each time an icon is hovered, its sparkles and glitter scatter to new spots around it */
   document.addEventListener('pointerover', (e) => {
