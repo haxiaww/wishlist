@@ -766,6 +766,7 @@
     shade: ['fairy', 'dahlia', 'grave', 'none', 'castle', 'raven', 'raven-ink', 'cat', 'catbranch', 'bat', 'flowers', 'gears', 'moonwindow',
       'clockhands', 'butterfly-pale', 'star-north', 'star-compass', 'star-damask'],
     flutter: ['none', 'lace', 'plum', 'blue'],
+    hem: ['hang', 'trim', 'petticoat', 'both', 'none'], // lace on the velvet pop-ups
   };
   const params = new URLSearchParams(location.search);
   Object.entries(LOOK).forEach(([key, opts]) => {
