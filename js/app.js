@@ -486,7 +486,20 @@
     const link = safeLink(x.link);
     $('.view-art', vd).innerHTML = portraitHTML(x);
     $('.view-list', vd).textContent = getList(x.listId)?.name || '';
-    $('#viewTitle').textContent = x.title || 'a nameless wish';
+    // "black swan" title: the last word large, the rest small and slanted
+    const words = (x.title || 'a nameless wish').trim().split(/\s+/);
+    const last = words.pop();
+    $('#viewTitle .t1').textContent = words.join(' ');
+    $('#viewTitle .t2').textContent = last;
+    const listName = getList(x.listId)?.name || 'wishes';
+    const n = Math.max(1, state.wishes.filter((w) => w.listId === x.listId).indexOf(x) + 1);
+    $('.view-num', vd).textContent = roman(n);
+    $('.view-bar-title', vd).textContent = `${listName}.wish`;
+    const folio = vd.querySelectorAll('.view-folio span');
+    folio[0].textContent = `— ${n * 2} —`;
+    folio[1].textContent = `— ${n * 2 + 1} —`;
+    $('.view-stars', vd).innerHTML = starsHTML(hash(x.id));
+    $('.view-print', vd).textContent = PRINT.repeat(6);
     $('.view-meta .price', vd).textContent = x.price || '';
     $('.view-meta .want', vd)?.remove();
     $('.view-meta', vd).insertAdjacentHTML('beforeend', wantHTML(x));
@@ -506,6 +519,28 @@
     const b = e.target.closest('button[data-act]');
     if (b && viewing && canEdit()) wishAct(viewing, b.dataset.act);
   });
+
+  const roman = (n) => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((o, [v, r]) => { while (n >= v) { o += r; n -= v; } return o; }, '');
+  // faint print behind the page, like text bleeding through an old book
+  const PRINT = 'and on the night the moon came down to the water she asked it for one thing only, a small thing, ' +
+    'a thing to keep in a drawer lined with velvet; the moon said that wanting is a kind of light and that light ' +
+    'is never wasted, only carried somewhere else, so she wrote the wish in plum ink and closed the book on it ' +
+    'and waited the way one waits for snow. ';
+  const STAR5 = 'M12 2.5l2.5 6.6 7 .4-5.5 4.4 1.9 6.8L12 16.9l-5.9 3.8 1.9-6.8-5.5-4.4 7-.4z';
+  // stars scattered like ink: outlined, filled, asterisks and four-ray glints; the same for a wish every time
+  function starsHTML(seed) {
+    let r = seed || 7;
+    const rnd = () => ((r = (r * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    return Array.from({ length: 34 }, (_, i) => {
+      const k = i % 5, s = 7 + rnd() * (k === 0 ? 16 : 9), x = rnd() * 100, y = rnd() * 100, rot = (rnd() * 60 - 30).toFixed(0);
+      const d = (2.5 + rnd() * 4).toFixed(2), w = (-rnd() * 6).toFixed(2);
+      const shape = k === 0 || k === 3 ? `<path d="${STAR5}" fill="none" stroke="currentColor" stroke-width="1.3"/>`
+        : k === 1 ? `<path d="${STAR5}" fill="currentColor"/>`
+        : k === 2 ? '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'
+        : '<path d="M12 1.5l1.2 9.3 9.3 1.2-9.3 1.2-1.2 9.3-1.2-9.3-9.3-1.2 9.3-1.2z" fill="currentColor"/>';
+      return `<svg viewBox="0 0 24 24" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${s.toFixed(0)}px;--r:${rot}deg;--d:${d}s;--w:${w}s">${shape}</svg>`;
+    }).join('');
+  }
 
   async function wishAct(wish, act) {
     if (act === 'edit') { vd.close(); openWishDialog(wish.listId, wish); }
@@ -811,6 +846,7 @@
       'clockhands', 'butterfly-pale', 'star-north', 'star-compass', 'star-damask'],
     flutter: ['none', 'lace', 'plum', 'blue'],
     hem: ['hang', 'trim', 'petticoat', 'both', 'none'], // lace on the velvet pop-ups
+    view: ['spread', 'mirror', 'y2k', 'tarot', 'velvet'], // an opened wish
   };
   const params = new URLSearchParams(location.search);
   Object.entries(LOOK).forEach(([key, opts]) => {

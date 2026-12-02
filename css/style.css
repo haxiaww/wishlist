@@ -856,44 +856,217 @@ body[data-hem="both"] dialog::before {
 }
 body[data-hem="both"] dialog .frame { padding-top: 40px; }
 
-/* ---------- a wish, opened: portrait on the left, the rest on velvet ---------- */
+/* ---------- a wish, opened (LOOK.view) ---------- */
 .card { cursor: var(--cur-hover); }
 .card:focus-visible { outline: 1px dashed var(--lilac); outline-offset: 6px; border-radius: 10px; }
-#wishView { width: min(720px, 94vw); }
-.view { position: relative; }
+#wishView { --serif: "Cormorant Garamond", "IM Fell English", Georgia, serif; --ink: #efe4fa; --faint: #b89fd6; }
+.view { position: relative; overflow: hidden; }
+.view-grid { display: grid; grid-template-columns: 250px 1fr; gap: 28px; align-items: center; position: relative; z-index: 2; }
+.view-art { position: relative; z-index: 2; }
+.view-art .hang { width: 100%; }
+.view-info { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.view-list { margin: 0; font-family: var(--f-label); font-size: .95rem; letter-spacing: .12em; color: var(--faint); }
+dialog .frame.view h2 { margin: 0; text-align: left; line-height: 1; overflow-wrap: anywhere; font-size: 2rem; }
+dialog .frame.view h2::after { display: none; }
+#viewTitle .t1:empty { display: none; }
+.view-swash { display: none; width: 200px; height: 24px; color: var(--faint); opacity: .8; }
+.view-meta { display: flex; align-items: baseline; gap: 16px; font-size: 1.15rem; }
+.view-meta .want { font-size: 1.1rem; }
+.view-note { margin: 0; font-family: var(--f-hand); font-size: 1.3rem; line-height: 1.2; color: #d9c6ec; overflow-wrap: anywhere; }
+.view-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 6px; }
+.view-visit { text-decoration: none; }
+.view-visit[hidden], .view-tools[hidden], .view-note[hidden] { display: none !important; }
+.view-tools { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.chip { padding: 4px 12px; border-radius: 999px; font-size: .85rem; border: 1px dashed rgba(201, 167, 232, .45); background: none; color: var(--mist); }
+.chip:hover { background: var(--lilac); color: var(--void); }
+.chip.quiet { margin-left: auto; border-color: transparent; color: #a98fc4; }
+.chip.quiet:hover { background: none; color: #f0b8c8; }
 dialog .frame > .view-x {
   position: absolute; top: 34px; right: 44px; z-index: 6; width: 30px; height: 30px; border-radius: 50%;
   border: 1px dashed rgba(201, 167, 232, .45); background: none; color: var(--mist); font-size: .9rem;
 }
-.view-x:hover { background: var(--lilac); color: var(--void); }
-.view-grid { display: grid; grid-template-columns: 250px 1fr; gap: 28px; align-items: center; }
-.view-art .hang { width: 100%; }
-.view-info { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.view-list { margin: 0; font-family: var(--f-label); font-size: .95rem; letter-spacing: .12em; color: #b89fd6; opacity: .8; }
-.view-list::before { content: "✧ "; }
-dialog .frame.view h2 { margin: 0; text-align: left; font-size: 2rem; line-height: 1.1; overflow-wrap: anywhere; }
-dialog .frame.view h2::after { display: none; }
-.view-meta { display: flex; align-items: baseline; gap: 16px; font-size: 1.15rem; }
-.view-meta .want { font-size: 1.1rem; }
-.view-note {
-  margin: 0; padding: 10px 14px; border-left: 1px dashed rgba(201, 167, 232, .4);
-  font-family: var(--f-hand); font-size: 1.3rem; line-height: 1.2; color: #d9c6ec; overflow-wrap: anywhere;
-}
-.view-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 6px; }
-.view-visit { text-decoration: none; }
-.view-visit[hidden], .view-tools[hidden], .view-note[hidden] { display: none; }
-.view-tools { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px dashed rgba(201, 167, 232, .22); width: 100%; }
-.chip {
-  padding: 4px 12px; border-radius: 999px; font-size: .85rem;
-  border: 1px dashed rgba(201, 167, 232, .45); background: none; color: var(--mist);
-}
-.chip:hover { background: var(--lilac); color: var(--void); }
-.chip.quiet { margin-left: auto; border-color: transparent; color: #a98fc4; }
-.chip.quiet:hover { background: none; color: #f0b8c8; }
+dialog .frame > .view-x:hover { background: var(--lilac); color: var(--void); }
 #wishView.granted .view-art { filter: sepia(.2) saturate(.85); }
-@media (max-width: 640px) {
-  .view-grid { grid-template-columns: 1fr; gap: 14px; }
-  .view-art { width: 200px; margin: 0 auto; }
-  dialog .frame.view h2 { text-align: center; }
-  .view-meta, .view-list { justify-content: center; text-align: center; }
+/* pieces only some looks use */
+.view-print, .view-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.view-print { display: none; }
+.view-stars svg { position: absolute; color: var(--faint); opacity: .55; transform: translate(-50%, -50%) rotate(var(--r)); overflow: visible; }
+.view-stars svg:nth-child(3n) { animation: inkstar var(--d) ease-in-out infinite var(--w); }
+@keyframes inkstar { 50% { opacity: .15; } }
+dialog .frame > .view-bar, dialog .frame > .view-num, dialog .frame > .view-folio { display: none; }
+/* most looks are their own object, not a velvet pop-up: no vines, no lace hem */
+body:not([data-view="velvet"]):not([data-view="mirror"]) #wishView .corner { display: none; }
+body:not([data-view="velvet"]):not([data-view="mirror"]) #wishView::before,
+body:not([data-view="velvet"]):not([data-view="mirror"]) #wishView::after { content: none; }
+#wishView .frame::before { display: none; }
+body[data-view="velvet"] #wishView .frame::before { display: block; }
+body[data-view="velvet"] .view-stars { display: none; }
+
+/* ===== A. grimoire spread: an open book, the wish written on the left page, its mirror on the right ===== */
+body[data-view="spread"] #wishView { width: min(900px, 94vw); }
+body[data-view="spread"] #wishView .frame {
+  padding: 46px 54px 40px; border-radius: 4px 4px 8px 8px;
+  background:
+    linear-gradient(90deg, transparent 46.5%, rgba(4, 1, 8, .7) 49.6%, rgba(233, 220, 250, .07) 50%, rgba(4, 1, 8, .6) 50.4%, transparent 53.5%),
+    radial-gradient(70% 90% at 25% 50%, rgba(70, 38, 98, .35), transparent 75%),
+    radial-gradient(70% 90% at 75% 50%, rgba(70, 38, 98, .35), transparent 75%),
+    linear-gradient(rgba(14, 5, 22, .78), rgba(14, 5, 22, .78)),
+    url("../assets/bg/velvet.webp") 0 0 / 520px repeat #1a0b28;
+  /* the stack of pages under the open book */
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 167, 232, .18), inset 0 0 60px rgba(4, 1, 8, .7),
+    0 2px 0 #2b1840, 0 4px 0 #130820, 0 6px 0 #2b1840, 0 8px 0 #130820, 0 10px 0 #24133a,
+    0 30px 70px rgba(0, 0, 0, .8);
 }
+body[data-view="spread"] .view-print {
+  display: block; padding: 40px 54px; columns: 2; column-gap: 108px; text-align: justify; hyphens: auto;
+  font: italic 400 .86rem/1.5 var(--serif); color: rgba(233, 220, 250, .075); overflow: hidden;
+  -webkit-mask: radial-gradient(120% 100% at 50% 50%, #000 40%, transparent 85%); mask: radial-gradient(120% 100% at 50% 50%, #000 40%, transparent 85%);
+}
+body[data-view="spread"] .view-stars { left: 50%; }
+body[data-view="spread"] .view-grid { grid-template-columns: 1fr 1fr; gap: 108px; }
+body[data-view="spread"] .view-art { order: 2; width: 270px; justify-self: center; }
+body[data-view="spread"] .view-info { align-items: flex-start; gap: 12px; }
+body[data-view="spread"] .view-list { font: 500 .78rem/1 var(--serif); letter-spacing: .4em; text-transform: uppercase; }
+body[data-view="spread"] .view-list::before { content: "chapter · "; opacity: .7; }
+body[data-view="spread"] #viewTitle { display: flex; flex-direction: column; color: var(--ink); font-family: var(--serif); background: none; -webkit-text-fill-color: currentColor; text-shadow: 0 0 18px rgba(201, 167, 232, .25); }
+body[data-view="spread"] #viewTitle .t1 { font: italic 400 1.6rem/1 var(--serif); padding-left: .2em; }
+body[data-view="spread"] #viewTitle .t2 { font: 500 3.6rem/.95 var(--serif); letter-spacing: -.01em; }
+body[data-view="spread"] .view-swash { display: block; margin: -2px 0 4px -6px; }
+body[data-view="spread"] .view-meta { font-family: var(--serif); font-size: 1.3rem; color: var(--ink); }
+body[data-view="spread"] .view-note { padding-left: 14px; border-left: 1px solid rgba(201, 167, 232, .3); }
+body[data-view="spread"] .view-visit { background: none; color: var(--ink); padding: 0 0 2px; border-bottom: 1px solid var(--faint); border-radius: 0; font: italic 500 1.2rem var(--serif); box-shadow: none; transform: none; }
+body[data-view="spread"] .view-visit:hover { color: #fff; border-color: #fff; text-shadow: 0 0 10px rgba(233, 220, 250, .6); }
+body[data-view="spread"] .view-tools { gap: 18px; margin-top: 6px; }
+body[data-view="spread"] .chip { padding: 0; border: 0; font: italic 400 1rem var(--serif); color: var(--faint); }
+body[data-view="spread"] .chip:hover { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+body[data-view="spread"] .chip.quiet { margin-left: 0; }
+body[data-view="spread"] .frame > .view-folio { display: flex; justify-content: space-around; position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; font: italic .8rem var(--serif); color: var(--faint); opacity: .6; z-index: 2; }
+body[data-view="spread"] .frame > .view-x { top: 16px; right: 18px; border: 0; color: var(--faint); }
+
+/* ===== B. mirror portrait: the mirror is the page, its name written over the bottom of the glass ===== */
+body[data-view="mirror"] #wishView { width: min(470px, 94vw); }
+body[data-view="mirror"] #wishView .frame { padding: 40px 44px 34px; }
+body[data-view="mirror"] .view-grid { grid-template-columns: 1fr; gap: 0; justify-items: center; }
+body[data-view="mirror"] .view-art { width: 300px; }
+body[data-view="mirror"] .view-info { align-items: center; text-align: center; margin-top: -58px; position: relative; z-index: 3; gap: 8px; }
+body[data-view="mirror"] .view-list { order: 9; font: italic .9rem var(--serif); letter-spacing: .2em; opacity: .7; }
+body[data-view="mirror"] .view-list::before { content: "✧ from "; }
+body[data-view="mirror"] #viewTitle { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--ink); background: none; -webkit-text-fill-color: currentColor;
+  text-shadow: 0 0 2px #12061c, 0 0 14px #12061c, 0 0 28px rgba(18, 6, 28, .9); }
+body[data-view="mirror"] #viewTitle .t1 { font: italic 400 1.5rem/1 var(--serif); }
+body[data-view="mirror"] #viewTitle .t2 { font: 500 3.4rem/.95 var(--serif); }
+body[data-view="mirror"] .view-swash { display: block; }
+body[data-view="mirror"] .view-meta { font-family: var(--serif); font-size: 1.25rem; }
+body[data-view="mirror"] .view-actions { align-items: center; width: 100%; }
+/* glossy y2k pills */
+body[data-view="mirror"] .view-visit {
+  padding: 7px 30px; border-radius: 999px; border: 1px solid #2a1240; transform: none; color: #1a0a28; font: 600 1.05rem var(--serif); letter-spacing: .06em;
+  background: linear-gradient(#fbf6ff, #d9c4f0 46%, #a17cc9 50%, #c9aee8 88%, #efe2ff);
+  box-shadow: inset 0 1px 0 #fff, 0 0 16px rgba(201, 167, 232, .45), 0 4px 10px rgba(0, 0, 0, .5);
+}
+body[data-view="mirror"] .view-visit:hover { filter: brightness(1.1); box-shadow: inset 0 1px 0 #fff, 0 0 26px rgba(219, 196, 245, .75), 0 4px 10px rgba(0, 0, 0, .5); }
+body[data-view="mirror"] .view-tools { justify-content: center; }
+body[data-view="mirror"] .chip { border: 1px solid rgba(201, 167, 232, .35); background: linear-gradient(rgba(233, 220, 250, .14), rgba(233, 220, 250, .02) 50%, rgba(0, 0, 0, .15) 51%, rgba(233, 220, 250, .06)); }
+body[data-view="mirror"] .chip.quiet { margin-left: 0; }
+
+/* ===== C. gothic y2k window: chrome title bar, sunken screen for the mirror, a properties panel ===== */
+body[data-view="y2k"] #wishView { width: min(760px, 94vw); }
+body[data-view="y2k"] #wishView .frame {
+  padding: 54px 26px 26px; border-radius: 16px 16px 10px 10px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
+    radial-gradient(80% 70% at 30% 20%, rgba(90, 50, 130, .35), transparent 70%),
+    #0b0511;
+  box-shadow:
+    inset 0 0 0 1px #000, inset 0 0 0 2px #cfc3df, inset 0 0 0 3px #6d5a84, inset 0 0 0 5px #1a0f24, inset 0 0 0 6px rgba(207, 195, 223, .35),
+    0 0 0 1px #000, 0 0 30px rgba(160, 120, 210, .25), 0 26px 70px rgba(0, 0, 0, .8);
+}
+body[data-view="y2k"] .frame > .view-bar {
+  display: flex; align-items: center; gap: 14px; position: absolute; top: 6px; left: 6px; right: 6px; height: 34px; padding: 0 12px; z-index: 3;
+  border-radius: 11px 11px 0 0; border-bottom: 1px solid #000;
+  background: linear-gradient(#f3eff8, #c6b9d6 45%, #6f5c86 52%, #9c8ab4 80%, #d2c6e0);
+}
+body[data-view="y2k"] .view-orbs { display: flex; gap: 6px; }
+body[data-view="y2k"] .view-orbs i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid #1a0f24;
+  background: radial-gradient(circle at 35% 30%, #fff, #b48ee0 35%, #3c1d5c 80%); box-shadow: 0 0 6px rgba(180, 142, 224, .6); }
+body[data-view="y2k"] .view-orbs i:nth-child(2) { background: radial-gradient(circle at 35% 30%, #fff, #8a7aa0 35%, #241a30 80%); }
+body[data-view="y2k"] .view-orbs i:nth-child(3) { background: radial-gradient(circle at 35% 30%, #fff, #e8a9c8 35%, #5c1d3e 80%); }
+body[data-view="y2k"] .view-bar-title { flex: 1; text-align: center; margin-right: 40px; font: 700 1.25rem/1 "Grenze Gotisch", serif; color: #1a0f24; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); letter-spacing: .04em; }
+body[data-view="y2k"] .frame > .view-x { top: 11px; right: 16px; width: 24px; height: 24px; font-size: .75rem; border: 1px solid #1a0f24; color: #1a0f24;
+  background: linear-gradient(#fff, #cbbcdc 50%, #8d7aa6 51%, #e0d5ec); }
+body[data-view="y2k"] .frame > .view-x:hover { filter: brightness(1.15); color: #1a0f24; }
+body[data-view="y2k"] .view-stars { top: 40px; }
+body[data-view="y2k"] .view-stars svg { color: #cfc3df; opacity: .35; }
+body[data-view="y2k"] .view-grid { grid-template-columns: 280px 1fr; gap: 22px; align-items: stretch; }
+body[data-view="y2k"] .view-art { padding: 18px; border-radius: 8px; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 40%, #2a1540, #07030b 75%);
+  box-shadow: inset 2px 2px 0 #000, inset -1px -1px 0 #4a3a5c, inset 0 0 30px rgba(0, 0, 0, .8), 0 0 0 1px #6d5a84; }
+body[data-view="y2k"] .view-info { padding: 16px 18px; border-radius: 8px; gap: 10px; background: rgba(233, 220, 250, .03);
+  box-shadow: inset 1px 1px 0 rgba(233, 220, 250, .12), inset -1px -1px 0 #000, 0 0 0 1px #2c1f3a; }
+body[data-view="y2k"] .view-list { font: 600 .72rem/1 var(--serif); letter-spacing: .3em; text-transform: uppercase; color: #9d8bb3; }
+body[data-view="y2k"] .view-list::before { content: "◆ "; }
+body[data-view="y2k"] #viewTitle { font: 700 2.1rem/1.02 "Grenze Gotisch", serif;
+  background: linear-gradient(#ffffff, #d9cfe6 40%, #7d6a96 52%, #e9e1f3 70%, #a493bb); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 8px rgba(180, 142, 224, .35)); }
+body[data-view="y2k"] #viewTitle span { font: inherit; }
+body[data-view="y2k"] .view-meta, body[data-view="y2k"] .view-note { display: grid; grid-template-columns: 74px 1fr; gap: 0 10px; align-items: baseline; padding: 6px 0; border-top: 1px dotted rgba(207, 195, 223, .2); font-size: 1rem; }
+body[data-view="y2k"] .view-meta::before { content: "price ✶"; }
+body[data-view="y2k"] .view-meta .want { grid-column: 2; }
+body[data-view="y2k"] .view-meta .want::before { content: ""; }
+body[data-view="y2k"] .view-note { font-size: 1.15rem; }
+body[data-view="y2k"] .view-note::before { content: "note ✶"; font: .85rem var(--f-body); color: #9d8bb3; }
+body[data-view="y2k"] .view-meta::before { font: .85rem var(--f-body); color: #9d8bb3; }
+body[data-view="y2k"] .view-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 10px; }
+body[data-view="y2k"] .view-tools { display: contents; }
+body[data-view="y2k"] .view-visit, body[data-view="y2k"] .chip {
+  padding: 5px 14px; border-radius: 6px; transform: none; font: 600 .9rem var(--serif); letter-spacing: .04em; color: #1a0f24; border: 1px solid #000;
+  background: linear-gradient(#fbf8fe, #d6cbe3 48%, #a898bc 52%, #d8cde6);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, .25), 0 2px 0 #000;
+}
+body[data-view="y2k"] .view-visit { color: #fff; background: linear-gradient(#c9a4ef, #7c4cb3 48%, #4f2780 52%, #8a5cc4); text-shadow: 0 1px 0 #000; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 2px 0 #000, 0 0 14px rgba(160, 110, 220, .5); }
+body[data-view="y2k"] .chip:hover, body[data-view="y2k"] .view-visit:hover { filter: brightness(1.12); }
+body[data-view="y2k"] .chip:active, body[data-view="y2k"] .view-visit:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff; }
+body[data-view="y2k"] .chip.quiet { margin-left: auto; }
+
+/* ===== D. tarot: a tall card with a numeral, the mirror, and a blackletter banner ===== */
+body[data-view="tarot"] #wishView { width: min(400px, 94vw); }
+body[data-view="tarot"] #wishView .frame {
+  padding: 30px 34px 28px; border-radius: 14px;
+  background:
+    radial-gradient(80% 50% at 50% 34%, rgba(90, 50, 130, .45), transparent 75%),
+    linear-gradient(rgba(12, 4, 20, .82), rgba(12, 4, 20, .82)),
+    url("../assets/bg/velvet.webp") 0 0 / 420px repeat #160a22;
+  box-shadow:
+    inset 0 0 0 10px #12071b, inset 0 0 0 11px #b693d9, inset 0 0 0 15px #12071b, inset 0 0 0 16px rgba(182, 147, 217, .4),
+    0 0 0 1px #000, 0 26px 70px rgba(0, 0, 0, .8);
+}
+body[data-view="tarot"] .frame > .view-num { display: block; margin: 4px 0 6px; text-align: center; font: 500 1.1rem/1 var(--serif); letter-spacing: .5em; color: var(--ink); position: relative; z-index: 2; }
+body[data-view="tarot"] .frame > .view-num::before, body[data-view="tarot"] .frame > .view-num::after { content: "✦"; font-size: .7rem; letter-spacing: 0; margin: 0 14px; color: var(--faint); vertical-align: middle; }
+body[data-view="tarot"] .frame > .view-x { top: 22px; right: 24px; border: 0; width: 26px; height: 26px; color: var(--faint); }
+body[data-view="tarot"] .view-grid { grid-template-columns: 1fr; gap: 10px; justify-items: center; }
+body[data-view="tarot"] .view-art { width: 240px; }
+body[data-view="tarot"] .view-info { align-items: center; text-align: center; gap: 8px; width: 100%; }
+body[data-view="tarot"] .view-list { order: -1; font: italic .85rem var(--serif); letter-spacing: .25em; opacity: .75; }
+body[data-view="tarot"] #viewTitle { display: block; width: 100%; padding: 8px 0 6px; text-align: center; font: 700 1.9rem/1.05 "Grenze Gotisch", serif; color: var(--ink);
+  background: none; -webkit-text-fill-color: currentColor; border-top: 1px solid rgba(182, 147, 217, .45); border-bottom: 1px solid rgba(182, 147, 217, .45);
+  box-shadow: 0 -3px 0 -2px rgba(182, 147, 217, .25), 0 3px 0 -2px rgba(182, 147, 217, .25); }
+body[data-view="tarot"] #viewTitle span { font: inherit; }
+body[data-view="tarot"] .view-meta { justify-content: center; font-family: var(--serif); font-size: 1.15rem; }
+body[data-view="tarot"] .view-note { font-size: 1.15rem; }
+body[data-view="tarot"] .view-actions { align-items: stretch; width: 100%; gap: 10px; }
+body[data-view="tarot"] .view-visit { text-align: center; transform: none; }
+body[data-view="tarot"] .view-tools { justify-content: center; }
+body[data-view="tarot"] .chip.quiet { margin-left: 0; }
+
+@media (max-width: 640px) {
+  .view-grid, body[data-view] .view-grid { grid-template-columns: 1fr; gap: 14px; }
+  .view-art, body[data-view] .view-art { width: 200px; margin: 0 auto; order: 0; }
+  body[data-view="spread"] .view-print { columns: 1; }
+  body[data-view="spread"] .view-stars { left: 0; }
+  body[data-view="spread"] .frame > .view-folio { display: none; }
+}
+dialog .frame > .view-print, dialog .frame > .view-stars { position: absolute; }
+body[data-view="y2k"] .chip.quiet { margin-left: 0; }
+body[data-view="tarot"] .view-visit { background: none; color: var(--ink); border: 1px solid rgba(182, 147, 217, .6); border-radius: 4px; padding: 7px; font: 600 1.05rem var(--serif); letter-spacing: .2em; box-shadow: inset 0 0 0 3px #12071b, inset 0 0 0 4px rgba(182, 147, 217, .3); }
+body[data-view="tarot"] .view-visit:hover { background: rgba(182, 147, 217, .15); text-shadow: 0 0 10px rgba(233, 220, 250, .6); }
