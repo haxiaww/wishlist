@@ -337,7 +337,7 @@ select option { background: var(--velvet); }
 .card {
   position: relative; display: flex; flex-direction: column;
   transform: rotate(var(--tilt));
-  transition: transform .25s;
+  transition: transform .45s cubic-bezier(.2, .7, .3, 1);
 }
 .card:hover { transform: rotate(0) translateY(-5px); }
 .hang { position: relative; aspect-ratio: var(--ar); filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .6)); }
@@ -585,19 +585,19 @@ dialog .dialog-actions {
 }
 
 /* cards: the framed portrait glows, the plaque warms like candlelight */
-.hang { transition: filter .6s; }
+.hang { transition: filter .45s; }
 .card:hover .hang { filter: drop-shadow(0 0 16px rgba(201, 167, 232, .35)) drop-shadow(0 12px 14px rgba(0, 0, 0, .6)); }
 .plaque { transition: box-shadow .6s; }
 .card:hover .plaque { box-shadow: 0 0 0 1px rgba(201, 167, 232, .22), 0 0 26px rgba(122, 79, 163, .45), 0 8px 18px rgba(0, 0, 0, .45); }
 /* ---------- the enchanted mirror: hovering a photo ----------
    the photo rests dim behind old glass; on hover it surfaces from the dark, moonlight sweeps
    across the glass, the edges sink into candle-shadow, mist curls up and two glints flash */
-.pic img { filter: brightness(.84) saturate(.82) contrast(1.04); transition: filter 1.6s ease; }
+.pic img { filter: brightness(.84) saturate(.82) contrast(1.04); transition: filter .5s ease; }
 .card:hover .pic img { filter: brightness(1.04) saturate(1.06) contrast(1.06); }
 .pic::before, .pic::after, .pic .glass { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
 /* candle-shadow vignette + a lilac flame-glow above + mist at the foot of the glass */
 .pic::before {
-  z-index: 1; opacity: 0; transition: opacity 1.2s ease;
+  z-index: 1; opacity: 0; transition: opacity .45s ease;
   background:
     radial-gradient(70% 34% at 50% 0%, rgba(214, 190, 240, .22), transparent 70%),
     radial-gradient(closest-side, transparent 58%, rgba(10, 3, 16, .72) 100%),
@@ -618,12 +618,12 @@ dialog .dialog-actions {
     rgba(255, 250, 255, .5) 50%, rgba(233, 220, 250, .32) 52%, transparent 60%) no-repeat;
   background-size: 260% 100%; background-position: 130% 0;
 }
-.card:hover .pic::after { animation: moonsheen 4.8s ease-in-out infinite .3s; }
+.card:hover .pic::after { animation: moonsheen 3.4s cubic-bezier(.3, .1, .3, 1) infinite; }
 @keyframes moonsheen {
   0% { opacity: 0; background-position: 130% 0; }
-  8% { opacity: 1; }
-  45% { opacity: 1; background-position: -30% 0; }
-  52%, 100% { opacity: 0; background-position: -30% 0; }
+  4% { opacity: 1; }
+  28% { opacity: 1; background-position: -30% 0; }
+  34%, 100% { opacity: 0; background-position: -30% 0; }
 }
 /* two black glints flashing on the glass */
 .pic .glass { z-index: 3; }
