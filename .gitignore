@@ -1,0 +1,8 @@
+# reference images (not ours to publish) and design screenshots: kept locally only
+references/
+previews/
+deploy/
+# editor / OS clutter
+.vscode/
+.DS_Store
+Thumbs.db

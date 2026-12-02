@@ -1,0 +1,732 @@
+(() => {
+  'use strict';
+
+  /* ---------- little helpers ---------- */
+  // black glints that flicker around an icon on hover
+  // a long, straight four-ray sparkle (a plain + : no diagonals, never rotated)
+  const GLINT = '<svg viewBox="-10 -10 20 20"><path d="M0-10L.55-.55L7.5 0L.55.55L0 10L-.55.55L-7.5 0L-.55-.55Z"/></svg>';
+  // hover: a few soft + sparkles and some round glitter specks twinkling around the icon
+  const HAUNT = '<span class="haunt" aria-hidden="true">' +
+    Array.from({ length: 6 }, (_, i) => {
+      const a = i * 2.4 + 0.5, r = 52 + ((i * 37) % 26);
+      const x = Math.round(Math.cos(a) * r), y = Math.round(Math.sin(a) * r * 0.9) - 6;
+      const sz = 34 + ((i * 7) % 28), d = (2.6 + ((i * 3) % 7) * 0.25).toFixed(2), w = (-((i * 0.83) % 3)).toFixed(2);
+      return `<i class="gl" style="left:${x}px;top:${y}px;--s:${sz}px;--d:${d}s;--w:${w}s">${GLINT}</i>`;
+    }).join('') +
+    Array.from({ length: 14 }, (_, i) => {
+      const a = i * 1.9 + 0.2, r = 40 + ((i * 29) % 40);
+      const x = Math.round(Math.cos(a) * r), y = Math.round(Math.sin(a) * r * 0.9) - 6;
+      const d = (1.8 + ((i * 7) % 9) * 0.2).toFixed(2), w = (-((i * 0.47) % 3)).toFixed(2);
+      return `<i class="dot${i % 3 ? '' : ' lit'}" style="left:${x}px;top:${y}px;--s:${2 + (i % 3)}px;--d:${d}s;--w:${w}s"></i>`;
+    }).join('') + '</span>';
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const hash = (str) => {
+    let h = 2166136261;
+    for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  };
+  const mobile = matchMedia('(max-width: 700px)');
+  const ICON_W = 112, ICON_H = 160;
+
+  function safeLink(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+    return /^https?:\/\//i.test(u) ? u : '';
+  }
+  const safeImg = (u) => (/^data:image\//i.test(String(u || '')) ? u : safeLink(u));
+  const priceNum = (p) => {
+    const m = String(p || '').replace(/,/g, '').match(/\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  };
+
+  /* ---------- state ---------- */
+  const DEFAULT = () => ({
+    version: 2,
+    lists: [
+      { id: 'clothes', name: 'clothes', icon: 'st:real14', img: null, x: 0.04, y: 0.04, tilt: -4 },
+      { id: 'accessories', name: 'accessories', icon: 'st:real11', img: null, x: 0.17, y: 0.3, tilt: 3 },
+      { id: 'perfume', name: 'perfume', icon: 'st:real15', img: null, x: 0.05, y: 0.6, tilt: -2 },
+      { id: 'cocktails', name: 'cocktails', icon: 'st:real05', img: null, x: 0.2, y: 0.9, tilt: 4 },
+    ],
+    wishes: [],
+    seal: { x: 0.36, y: 0.06 },
+  });
+
+  let state;
+  const getList = (id) => state.lists.find((l) => l.id === id);
+  const getWish = (id) => state.wishes.find((w) => w.id === id);
+
+  function save() {
+    return Store.set('state', state).catch((err) => toast('could not save ☹ ' + err.message));
+  }
+
+  /* ---------- toast + ask ---------- */
+  let toastT;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function ask(msg, yes = 'yes', no = 'no') {
+    const d = $('#askDialog');
+    $('#askText').textContent = msg;
+    $('#askYes').textContent = yes;
+    $('#askNo').textContent = no;
+    d.returnValue = '';
+    d.showModal();
+    return new Promise((res) => d.addEventListener('close', () => res(d.returnValue === 'yes'), { once: true }));
+  }
+
+  /* ---------- images ---------- */
+  function readImage(file, max) {
+    return new Promise((res, rej) => {
+      if (!file || !file.type.startsWith('image/')) return rej(new Error('that is not an image'));
+      if (file.type === 'image/gif' || file.type === 'image/svg+xml') {
+        // keep sparkly gifs animated
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = () => rej(r.error);
+        r.readAsDataURL(file);
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.naturalWidth * k));
+        cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        let out = cv.toDataURL('image/webp', 0.86); // keeps transparency
+        if (!out.startsWith('data:image/webp')) out = cv.toDataURL('image/png');
+        res(out);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('could not read that image')); };
+      img.src = url;
+    });
+  }
+
+  /* ---------- sky ---------- */
+  function paintSky() {
+    const sky = $('#sky');
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 11; i++) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      el.setAttribute('viewBox', '0 0 20 20');
+      el.classList.add('star');
+      // thin four-point glint, like candlelight catching silver
+      el.innerHTML = '<path d="M10 0L10.9 9.1L20 10L10.9 10.9L10 20L9.1 10.9L0 10L9.1 9.1Z"/>';
+      el.style.left = (30 + rnd() * 66).toFixed(1) + '%';
+      el.style.top = (3 + rnd() * 70).toFixed(1) + '%';
+      el.style.setProperty('--s', (10 + rnd() * 16).toFixed(0) + 'px');
+      el.style.setProperty('--d', (7 + rnd() * 7).toFixed(1) + 's');
+      el.style.setProperty('--delay', (-rnd() * 12).toFixed(1) + 's');
+      sky.append(el);
+    }
+  }
+
+  /* ---------- desktop icons ---------- */
+  function setPos(el, p) {
+    el.style.setProperty('--x', p.x);
+    el.style.setProperty('--y', p.y);
+  }
+
+  function draggable(el, pos, onOpen) {
+    let start = null, moved = false;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || mobile.matches) return;
+      start = { x: e.clientX, y: e.clientY, l: el.offsetLeft, t: el.offsetTop };
+      moved = false;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      moved = true;
+      el.classList.add('dragging');
+      const d = $('#desktop');
+      pos.x = clamp((start.l + dx) / Math.max(1, d.clientWidth - ICON_W), 0, 1);
+      pos.y = clamp((start.t + dy) / Math.max(1, d.clientHeight - ICON_H), 0, 1);
+      setPos(el, pos);
+    });
+    const end = () => {
+      if (!start) return;
+      start = null;
+      el.classList.remove('dragging');
+      if (moved) save();
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('click', (e) => {
+      if (moved) { moved = false; e.preventDefault(); return; }
+      onOpen();
+    });
+  }
+
+  function renderDesktop() {
+    const d = $('#desktop');
+    d.textContent = '';
+    for (const l of state.lists) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'icon';
+      el.dataset.id = l.id;
+      el.style.setProperty('--tilt', (l.tilt || 0) + 'deg');
+      setPos(el, l);
+      el.innerHTML =
+        `<span class="art">${l.img ? `<img src="${esc(l.img)}" alt="" draggable="false">` : CutPaper.svg(l.icon, hash(l.id))}</span>` +
+        `<span class="label">${esc(l.name)}</span><span class="count"></span>` + HAUNT;
+      draggable(el, l, () => openWindow(l.id));
+      d.append(el);
+    }
+    const s = document.createElement('button');
+    s.type = 'button';
+    s.className = 'icon new';
+    s.style.setProperty('--tilt', '-6deg');
+    setPos(s, state.seal);
+    s.innerHTML = `<span class="art">${CutPaper.seal()}</span><span class="label">+ new wishlist</span>` + HAUNT;
+    draggable(s, state.seal, () => openListDialog());
+    d.append(s);
+    updateCounts();
+  }
+
+  function updateCounts() {
+    for (const el of $$('.icon[data-id]')) {
+      const n = state.wishes.filter((w) => w.listId === el.dataset.id && !w.granted).length;
+      $('.count', el).textContent = n ? `${n} wish${n === 1 ? '' : 'es'}` : 'empty';
+    }
+  }
+
+  /* ---------- windows ---------- */
+  const openWins = new Map();
+  let z = 10;
+
+  function addCorners(el) {
+    for (const k of ['tl', 'tr', 'bl', 'br']) {
+      const c = document.createElement('span');
+      c.className = 'corner ' + k;
+      c.innerHTML = CutPaper.CORNER;
+      el.prepend(c);
+    }
+  }
+
+  function focusWin(w) {
+    w.style.zIndex = ++z;
+  }
+
+  function closeWin(w) {
+    openWins.delete(w.dataset.id);
+    w.remove();
+  }
+
+  function openWindow(listId, tab) {
+    const existing = openWins.get(listId);
+    if (existing) {
+      if (tab) existing.dataset.tab = tab;
+      renderWindow(existing);
+      focusWin(existing);
+      return existing;
+    }
+    const l = getList(listId);
+    if (!l) return null;
+
+    const w = document.createElement('section');
+    w.className = 'win';
+    w.dataset.id = listId;
+    w.dataset.tab = tab || 'wanted';
+    w.dataset.sort = 'new';
+    w.setAttribute('aria-label', l.name + ' wishlist');
+    w.innerHTML = `
+      <header class="titlebar">
+        <div class="lights">
+          <button type="button" class="light close" title="close" aria-label="close">✕</button>
+          <button type="button" class="light zoom" title="bigger / smaller" aria-label="resize">◇</button>
+        </div>
+        <h2 class="win-title"></h2>
+        <button type="button" class="ghost-sm edit-list">✎ edit</button>
+      </header>
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="wanted">coveting <b></b></button>
+          <button type="button" role="tab" data-tab="granted">came true ✧ <b></b></button>
+        </div>
+        <label class="sort">sort
+          <select>
+            <option value="new">newest</option>
+            <option value="want">most wanted</option>
+            <option value="low">cheapest</option>
+            <option value="high">priciest</option>
+          </select>
+        </label>
+        <button type="button" class="btn add-here">✧ conjure a wish</button>
+      </div>
+      <div class="grid"></div>`;
+    addCorners(w);
+
+    const host = $('#windows');
+    const ww = Math.min(880, innerWidth - 40);
+    const n = openWins.size;
+    w.style.left = clamp(innerWidth * 0.34, 150, Math.max(20, innerWidth - ww - 24)) + (n % 5) * 28 + 'px';
+    w.style.top = 20 + (n % 5) * 28 + 'px';
+
+    w.addEventListener('pointerdown', () => focusWin(w));
+    $('.close', w).addEventListener('click', () => closeWin(w));
+    $('.zoom', w).addEventListener('click', () => w.classList.toggle('max'));
+    $('.titlebar', w).addEventListener('dblclick', (e) => { if (!e.target.closest('button')) w.classList.toggle('max'); });
+    $('.edit-list', w).addEventListener('click', () => openListDialog(getList(w.dataset.id)));
+    $('.add-here', w).addEventListener('click', () => openWishDialog(w.dataset.id));
+    for (const b of $$('.tabs button', w)) {
+      b.addEventListener('click', () => { w.dataset.tab = b.dataset.tab; renderWindow(w); });
+    }
+    $('select', w).addEventListener('change', (e) => { w.dataset.sort = e.target.value; renderWindow(w); });
+    $('.grid', w).addEventListener('click', onCardClick);
+    dragWin(w);
+
+    host.append(w);
+    openWins.set(listId, w);
+    renderWindow(w);
+    focusWin(w);
+    return w;
+  }
+
+  function dragWin(w) {
+    const bar = $('.titlebar', w);
+    let s = null;
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || mobile.matches || w.classList.contains('max')) return;
+      s = { x: e.clientX, y: e.clientY, l: w.offsetLeft, t: w.offsetTop };
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener('pointermove', (e) => {
+      if (!s) return;
+      const host = $('#windows');
+      w.style.left = clamp(s.l + e.clientX - s.x, 80 - w.offsetWidth, host.clientWidth - 80) + 'px';
+      w.style.top = clamp(s.t + e.clientY - s.y, 0, host.clientHeight - 50) + 'px';
+    });
+    const end = () => { s = null; };
+    bar.addEventListener('pointerup', end);
+    bar.addEventListener('pointercancel', end);
+  }
+
+  const EMPTY = {
+    wanted: 'nothing here yet… the cauldron is cold.',
+    granted: 'no wishes have come true here… yet ✧',
+  };
+
+  function renderWindow(w) {
+    const l = getList(w.dataset.id);
+    if (!l) { closeWin(w); return; }
+    $('.win-title', w).textContent = l.name;
+    w.setAttribute('aria-label', l.name + ' wishlist');
+
+    const all = state.wishes.filter((x) => x.listId === l.id);
+    const wanted = all.filter((x) => !x.granted);
+    const granted = all.filter((x) => x.granted);
+    const tab = w.dataset.tab;
+    for (const b of $$('.tabs button', w)) {
+      b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+      $('b', b).textContent = b.dataset.tab === 'wanted' ? wanted.length : granted.length;
+    }
+
+    const items = (tab === 'granted' ? granted : wanted).slice();
+    const sort = w.dataset.sort;
+    if (sort === 'new') items.sort((a, b) => b.created - a.created);
+    if (sort === 'want') items.sort((a, b) => b.want - a.want || b.created - a.created);
+    if (sort === 'low' || sort === 'high') {
+      const dir = sort === 'low' ? 1 : -1;
+      items.sort((a, b) => {
+        const pa = priceNum(a.price), pb = priceNum(b.price);
+        if (pa === null) return pb === null ? 0 : 1; // no price goes last
+        if (pb === null) return -1;
+        return (pa - pb) * dir;
+      });
+    }
+
+    $('.grid', w).innerHTML = items.length
+      ? items.map(cardHTML).join('')
+      : `<p class="empty">${EMPTY[tab]}</p>`;
+  }
+
+
+  // your ornate frames (assets/bg); hole = the opening, as fractions of the frame image
+  const FRAMES = [
+    { src: 'frame-silver', w: 670, h: 875, hole: [0.1791, 0.1463, 0.8224, 0.8571], shape: 'oval' },
+    { src: 'frame-baroque', w: 639, h: 744, hole: [0.2081, 0.1667, 0.8122, 0.8226], shape: 'oval' },
+    { src: 'frame-dark', w: 675, h: 776, hole: [0.0978, 0.0928, 0.9037, 0.9188], shape: 'oval' },
+    { src: 'frame-rect', w: 335, h: 536, hole: [0.2687, 0.278, 0.7194, 0.7612], shape: 'rect' },
+  ];
+
+  function cardHTML(x) {
+    const tilt = (((hash(x.id) % 7) - 3) * 0.6).toFixed(1);
+    const fr = FRAMES[hash(x.id + 'frame') % FRAMES.length];
+    const [hl, ht, hr, hb] = fr.hole;
+    const link = safeLink(x.link);
+    const img = safeImg(x.img);
+    return `<article class="card${x.granted ? ' granted' : ''}" data-id="${esc(x.id)}" style="--tilt:${tilt}deg">
+      <div class="hang" style="--ar:${fr.w}/${fr.h};--hl:${hl};--ht:${ht};--hr:${hr};--hb:${hb}">
+        <div class="pic ${fr.shape}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="nopic">☾</span>'}</div>
+        <img class="frame-img" src="assets/bg/${fr.src}.webp" alt="" draggable="false">
+      </div>
+      <div class="plaque">
+        <h3>${esc(x.title)}</h3>
+        <div class="meta"><span class="price">${esc(x.price || '')}</span>
+          <span class="want" title="want: ${x.want}/5">${'☾'.repeat(x.want)}<i>${'☾'.repeat(5 - x.want)}</i></span></div>
+        ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}
+        <div class="card-actions">
+          ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">visit ↗</a>` : ''}
+          <button type="button" data-act="edit" title="edit" aria-label="edit">✎</button>
+          <button type="button" data-act="grant">${x.granted ? '↺ unwish' : '✧ came true'}</button>
+          <button type="button" data-act="banish" title="banish" aria-label="delete">✕</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  async function onCardClick(e) {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const wish = getWish(b.closest('.card').dataset.id);
+    if (!wish) return;
+    const act = b.dataset.act;
+    if (act === 'edit') openWishDialog(wish.listId, wish);
+    if (act === 'grant') {
+      wish.granted = !wish.granted;
+      wish.grantedAt = wish.granted ? Date.now() : null;
+      await save();
+      renderAll();
+      toast(wish.granted ? '✧ a wish came true ✧' : 'back on the wishlist ☾');
+    }
+    if (act === 'banish') {
+      if (!(await ask(`banish “${wish.title}”?`, 'banish', 'keep it'))) return;
+      state.wishes = state.wishes.filter((x) => x !== wish);
+      await save();
+      renderAll();
+    }
+  }
+
+  function renderAll() {
+    openWins.forEach(renderWindow);
+    updateCounts();
+  }
+
+  /* ---------- wish dialog ---------- */
+  const wd = $('#wishDialog');
+  const wf = $('#wishForm');
+  let editingWish = null;
+  let pendingImg = null;
+  let want = 3;
+
+  const moonsRow = $('#moons');
+  for (let v = 1; v <= 5; v++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = '☾';
+    b.dataset.v = v;
+    b.setAttribute('aria-label', `want ${v} of 5`);
+    b.addEventListener('click', () => setWant(v));
+    moonsRow.append(b);
+  }
+  function setWant(v) {
+    want = v;
+    for (const b of $$('button', moonsRow)) {
+      const on = +b.dataset.v <= v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(+b.dataset.v === v));
+    }
+  }
+
+  function showPreview(src) {
+    const img = $('#dropPreview');
+    const ok = !!safeImg(src);
+    img.hidden = !ok;
+    $('#dropHint').hidden = ok;
+    $('#dropClear').hidden = !ok;
+    if (ok) img.src = safeImg(src);
+    else img.removeAttribute('src');
+  }
+
+  async function takeWishFile(file) {
+    try {
+      pendingImg = await readImage(file, 900);
+      wf.imgUrl.value = '';
+      showPreview(pendingImg);
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  function openWishDialog(listId, wish) {
+    if (!state.lists.length) { toast('make a wishlist first ☾'); openListDialog(); return; }
+    editingWish = wish || null;
+    pendingImg = wish?.img || null;
+    wf.reset();
+    wf.listId.innerHTML = state.lists.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+    wf.listId.value = wish?.listId || (getList(listId) ? listId : state.lists[0].id);
+    wf.title.value = wish?.title || '';
+    wf.link.value = wish?.link || '';
+    wf.price.value = wish?.price || '';
+    wf.note.value = wish?.note || '';
+    wf.imgUrl.value = wish?.img && !wish.img.startsWith('data:') ? wish.img : '';
+    setWant(wish?.want || 3);
+    showPreview(pendingImg);
+    $('#wishDialogTitle').textContent = wish ? 'rewrite this wish' : 'conjure a wish';
+    $('#wishSubmit').textContent = wish ? '✧ save' : '✧ conjure';
+    wd.showModal();
+    wf.title.focus();
+  }
+
+  const drop = $('#drop');
+  drop.addEventListener('click', (e) => { if (!e.target.closest('#dropClear')) $('#wishFile').click(); });
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#wishFile').click(); } });
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    const file = e.dataTransfer.files[0];
+    if (file) takeWishFile(file);
+  });
+  $('#wishFile').addEventListener('change', (e) => { if (e.target.files[0]) takeWishFile(e.target.files[0]); e.target.value = ''; });
+  $('#dropClear').addEventListener('click', () => { pendingImg = null; wf.imgUrl.value = ''; showPreview(null); });
+  wf.imgUrl.addEventListener('input', () => {
+    pendingImg = wf.imgUrl.value.trim() || null;
+    showPreview(pendingImg);
+  });
+  document.addEventListener('paste', (e) => {
+    if (!wd.open) return;
+    const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+    if (item) { e.preventDefault(); takeWishFile(item.getAsFile()); }
+  });
+
+  wf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = wf.title.value.trim();
+    if (!title) { toast('give your wish a name ☾'); wf.title.focus(); return; }
+    const data = {
+      title,
+      link: wf.link.value.trim(),
+      price: wf.price.value.trim(),
+      note: wf.note.value.trim(),
+      listId: wf.listId.value,
+      want,
+      img: pendingImg ? safeImg(pendingImg) || null : null,
+    };
+    if (editingWish) Object.assign(editingWish, data);
+    else state.wishes.push({ id: uid(), created: Date.now(), granted: false, ...data });
+    await save();
+    wd.close();
+    renderAll();
+    openWindow(data.listId, editingWish?.granted ? 'granted' : 'wanted');
+    if (!editingWish) toast('✧ wish conjured ✧');
+  });
+
+  /* ---------- wishlist dialog ---------- */
+  const ld = $('#listDialog');
+  const lf = $('#listForm');
+  let editingList = null;
+  let listChoice = { icon: CutPaper.keys[0], img: null };
+
+  const iconGrid = $('#iconGrid');
+  CutPaper.keys.forEach((k, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.icon = k;
+    b.title = CutPaper.label(k);
+    b.setAttribute('aria-label', CutPaper.label(k));
+    b.innerHTML = CutPaper.svg(k, i);
+    b.addEventListener('click', () => { listChoice = { icon: k, img: null }; paintChoice(); });
+    iconGrid.append(b);
+  });
+
+  function paintChoice() {
+    for (const b of $$('button', iconGrid)) b.setAttribute('aria-pressed', String(!listChoice.img && b.dataset.icon === listChoice.icon));
+    const p = $('#listPreview');
+    p.hidden = !listChoice.img;
+    if (listChoice.img) p.src = listChoice.img;
+    $('#ownIcon').classList.toggle('on', !!listChoice.img);
+  }
+
+  $('#listFile').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      listChoice = { icon: listChoice.icon, img: await readImage(file, 256) };
+      paintChoice();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
+  function openListDialog(list) {
+    editingList = list || null;
+    lf.reset();
+    lf.name.value = list?.name || '';
+    const unused = CutPaper.keys.find((k) => !state.lists.some((l) => l.icon === k)) || CutPaper.keys[0];
+    listChoice = list ? { icon: list.icon, img: list.img } : { icon: unused, img: null };
+    paintChoice();
+    $('#listDialogTitle').textContent = list ? 'edit this wishlist' : 'a new wishlist';
+    $('#listSubmit').textContent = list ? '✧ save' : '✧ create';
+    $('#banishList').hidden = !list;
+    ld.showModal();
+    lf.name.focus();
+  }
+
+  lf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = lf.name.value.trim();
+    if (!name) { toast('name your wishlist ☾'); lf.name.focus(); return; }
+    let id;
+    if (editingList) {
+      Object.assign(editingList, { name, icon: listChoice.icon, img: listChoice.img });
+      id = editingList.id;
+    } else {
+      id = uid();
+      state.lists.push({
+        id, name, icon: listChoice.icon, img: listChoice.img,
+        x: 0.4 + Math.random() * 0.45, y: 0.15 + Math.random() * 0.7,
+        tilt: Math.round(Math.random() * 8 - 4),
+      });
+    }
+    await save();
+    ld.close();
+    renderDesktop();
+    renderAll();
+    if (!editingList) { toast('✧ a new wishlist appears ✧'); openWindow(id); }
+  });
+
+  $('#banishList').addEventListener('click', async () => {
+    const l = editingList;
+    if (!l) return;
+    const n = state.wishes.filter((w) => w.listId === l.id).length;
+    ld.close();
+    const msg = n ? `banish “${l.name}” and all ${n} of its wishes? this can’t be undone.` : `banish “${l.name}”?`;
+    if (!(await ask(msg, 'banish', 'keep it'))) return;
+    state.lists = state.lists.filter((x) => x !== l);
+    state.wishes = state.wishes.filter((w) => w.listId !== l.id);
+    await save();
+    const w = openWins.get(l.id);
+    if (w) closeWin(w);
+    renderDesktop();
+    renderAll();
+  });
+
+  /* ---------- dialogs: decorate + close buttons ---------- */
+  for (const d of $$('dialog')) addCorners(d);
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-close]');
+    if (b) b.closest('dialog').close();
+  });
+  // keyboard for <label> buttons
+  for (const lab of $$('label[tabindex]')) {
+    lab.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lab.click(); }
+    });
+  }
+
+  // the moon wears the same black cross sparkles and glitter as a hovered icon, always twinkling
+  $('.moon-glints').innerHTML =
+    [[8, 12, 40], [92, 26, 30], [-4, 58, 46], [78, 88, 26], [104, 64, 34], [34, -4, 22]].map(([x, y, s], i) =>
+      `<i class="gl" style="left:${x}%;top:${y}%;--s:${s}px;--d:${(2.8 + i * 0.35).toFixed(2)}s;--w:${(-i * 0.7).toFixed(2)}s">${GLINT}</i>`).join('') +
+    Array.from({ length: 12 }, (_, i) => {
+      const x = (i * 37) % 120 - 10, y = (i * 53) % 115 - 5;
+      return `<i class="dot${i % 3 ? '' : ' lit'}" style="left:${x}%;top:${y}%;--s:${2 + (i % 3)}px;--d:${(1.9 + (i % 5) * 0.3).toFixed(2)}s;--w:${(-i * 0.41).toFixed(2)}s"></i>`;
+    }).join('');
+
+  /* each time an icon is hovered, its sparkles and glitter scatter to new spots around it */
+  document.addEventListener('pointerover', (e) => {
+    const icon = e.target.closest('.icon');
+    if (!icon || icon.contains(e.relatedTarget)) return;
+    icon.querySelectorAll('.haunt i').forEach((el) => {
+      const big = el.classList.contains('gl');
+      const a = Math.random() * Math.PI * 2, r = (big ? 48 : 36) + Math.random() * (big ? 34 : 44);
+      el.style.left = Math.round(Math.cos(a) * r) + 'px';
+      el.style.top = Math.round(Math.sin(a) * r * 0.9 - 6) + 'px';
+      el.style.setProperty('--w', (-Math.random() * 3).toFixed(2) + 's');
+    });
+  });
+
+  /* ---------- look: frame, moon, shadow, butterflies ----------
+     defaults below; ?frame=…&moon=…&shade=…&flutter=… in the URL overrides them (used for previews) */
+  const LOOK = {
+    frame: ['lace', 'none', 'vines', 'engraved', 'chalk', 'roselace', 'spirals', 'ribbon'],
+    moon: ['stitched', 'lace', 'engraved', 'classic'],
+    shade: ['fairy', 'dahlia', 'grave', 'none', 'castle', 'raven', 'raven-ink', 'cat', 'catbranch', 'bat', 'flowers', 'gears', 'moonwindow',
+      'clockhands', 'butterfly-pale', 'star-north', 'star-compass', 'star-damask'],
+    flutter: ['none', 'lace', 'plum', 'blue'],
+  };
+  const params = new URLSearchParams(location.search);
+  Object.entries(LOOK).forEach(([key, opts]) => {
+    let v = params.get(key);
+    if (!opts.includes(v)) v = opts[0];
+    document.body.dataset[key] = v;
+  });
+  if (document.body.dataset.moon !== 'classic') $('.moon-img').src = `assets/decor/moon-${document.body.dataset.moon}.webp`;
+  const shade = document.body.dataset.shade;
+  if (!['grave', 'none'].includes(shade)) $('.shade-img').src = `assets/decor/${shade === 'dahlia' ? 'dahlia' : 'corner-' + shade}.webp`;
+  // the fairy blows a stream of glitter from her hand across the wallpaper
+  if (shade === 'fairy') {
+    $('.blow').innerHTML = Array.from({ length: 30 }, (_, i) => {
+      const dx = -(180 + ((i * 67) % 320)), dy = -60 + ((i * 41) % 90), s = 2 + (i % 4);
+      const d = (6 + ((i * 7) % 10) * 0.45).toFixed(2), w = (-((i * 0.71) % 9)).toFixed(2), sway = 10 + ((i * 13) % 22);
+      return `<i class="${i % 3 ? 'ink' : 'lit'}" style="--dx:${dx}px;--dy:${dy}px;--sw:${sway}px;--s:${s}px;--d:${d}s;--w:${w}s"></i>`;
+    }).join('');
+  }
+  if (document.body.dataset.flutter !== 'none') {
+    document.querySelectorAll('.flutter img').forEach((im) => { im.src = `assets/decor/bfly-${document.body.dataset.flutter}.webp`; });
+  }
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || $('dialog[open]')) return;
+    const top = [...openWins.values()].sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+    if (top) closeWin(top);
+  });
+
+  /* ---------- boot ---------- */
+  const OLD_DEFAULTS = { dress: 'st:real14', earring: 'st:real11', perfume: 'st:real15', cocktail: 'st:real05' };
+
+  function normalise(s) {
+    const d = DEFAULT();
+    const out = {
+      version: 2,
+      lists: (s.lists || []).filter((l) => l && l.id).map((l) => ({
+        id: String(l.id), name: String(l.name || 'wishlist'),
+        // version 1 used drawn icons for the four starter lists: swap them for the photo stickers
+        icon: (s.version || 1) < 2 && OLD_DEFAULTS[l.icon] ? OLD_DEFAULTS[l.icon] : CutPaper.valid(l.icon) ? l.icon : CutPaper.keys[0],
+        img: l.img ? safeImg(l.img) || null : null,
+        x: clamp(+l.x || 0, 0, 1), y: clamp(+l.y || 0, 0, 1), tilt: +l.tilt || 0,
+      })),
+      wishes: (s.wishes || []).filter((w) => w && w.id).map((w) => ({
+        id: String(w.id), listId: String(w.listId), title: String(w.title || 'a wish'),
+        link: String(w.link || ''), price: String(w.price || ''), note: String(w.note || ''),
+        want: clamp(Math.round(+w.want || 3), 1, 5), img: w.img ? safeImg(w.img) || null : null,
+        granted: !!w.granted, grantedAt: w.grantedAt || null, created: +w.created || Date.now(),
+      })),
+      seal: s.seal && typeof s.seal.x === 'number' ? { x: clamp(s.seal.x, 0, 1), y: clamp(s.seal.y, 0, 1) } : d.seal,
+    };
+    return out;
+  }
+
+  async function boot() {
+    const saved = await Store.get('state').catch(() => null);
+    state = saved ? normalise(saved) : DEFAULT();
+    paintSky();
+    renderDesktop();
+    navigator.storage?.persist?.().catch(() => {});
+  }
+  boot();
+})();

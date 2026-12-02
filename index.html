@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>wishes ☾</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M62 14A37 37 0 1 0 62 86A37.5 37.5 0 0 1 62 14Z' fill='%23c9a7e8'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=IM+Fell+English:ital@0;1&family=Mountains+of+Christmas:wght@400;700&family=Mystery+Quest&family=Princess+Sofia&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- colours shared by every sticker icon -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1bf"/><stop offset=".45" stop-color="#e2b95e"/><stop offset="1" stop-color="#8f6524"/>
+    </linearGradient>
+    <linearGradient id="g-plum" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#a466cf"/><stop offset=".5" stop-color="#5a2382"/><stop offset="1" stop-color="#22082d"/>
+    </linearGradient>
+    <linearGradient id="g-amethyst" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ecd6ff"/><stop offset=".4" stop-color="#9b5fd6"/><stop offset="1" stop-color="#3c1566"/>
+    </linearGradient>
+    <radialGradient id="g-glass" cx=".35" cy=".3" r=".85">
+      <stop offset="0" stop-color="#e3caff"/><stop offset=".55" stop-color="#8a52c4"/><stop offset="1" stop-color="#2f0f52"/>
+    </radialGradient>
+    <linearGradient id="g-potion" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e79cff"/><stop offset="1" stop-color="#5e1a8e"/>
+    </linearGradient>
+    <linearGradient id="g-black" x1="0" y1="0" x2=".4" y2="1">
+      <stop offset="0" stop-color="#55406b"/><stop offset=".45" stop-color="#1a0d24"/><stop offset="1" stop-color="#07030a"/>
+    </linearGradient>
+    <linearGradient id="g-bone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9cbb5"/>
+    </linearGradient>
+    <radialGradient id="g-wax" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#8a3a6a"/><stop offset="1" stop-color="#3a0f2c"/>
+    </radialGradient>
+  </svg>
+
+  <div class="wallpaper" aria-hidden="true"></div>
+  <div class="bg-frame" aria-hidden="true"></div>
+  <div class="sky" id="sky" aria-hidden="true">
+    <svg class="moon" viewBox="0 0 100 100">
+      <path d="M62 14A37 37 0 1 0 62 86A37.5 37.5 0 0 1 62 14Z" fill="#ddd2ea"/>
+      <path d="M28 44q4-3 8 0M26 64q4 4 9 2" stroke="#7d6c94" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <img class="moon-img" alt="" src="assets/decor/moon-stitched.webp">
+    <div class="moon-glints"></div>
+    <svg class="hill" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax meet">
+      <!-- a Burton spiral hill turned graveyard: bare crooked tree, leaning headstones -->
+      <g fill="#07030b">
+        <path d="M40 300C130 288 185 245 212 196C232 158 252 152 268 190C290 244 340 286 400 300Z"/>
+        <path d="M120 284L117 236Q117 226 127 225Q137 226 136 236L134 286Z" transform="rotate(-9 126 260)"/>
+        <path d="M158 266L157 238L150 238L150 231L157 231L157 223L164 223L164 231L171 231L171 238L164 238L165 266Z" transform="rotate(7 160 250)"/>
+        <path d="M330 292L329 256Q330 244 341 244Q352 245 351 256L350 293Z" transform="rotate(11 340 270)"/>
+        <path d="M296 270L294 252L306 248L309 266Z"/>
+      </g>
+      <g fill="none" stroke="#07030b" stroke-linecap="round">
+        <path d="M241 168C234 122 248 82 279 71C309 61 331 86 319 106C309 123 286 116 290 101C293 91 305 93 305 101" stroke-width="8"/>
+        <path d="M84 296Q90 250 76 214Q68 192 80 168" stroke-width="6"/>
+        <path d="M78 214Q56 200 46 178M46 178Q40 168 44 158M46 178Q34 176 26 166M80 190Q98 178 102 160M102 160Q108 150 104 140M102 160Q114 158 120 150M80 168Q74 150 82 136M82 136Q90 128 88 118" stroke-width="2.6"/>
+      </g>
+    </svg>
+    <img class="shade-img" alt="" src="assets/decor/dahlia.webp">
+    <div class="blow"></div>
+    <div class="flutter"><img class="f1" alt=""><img class="f2" alt=""><img class="f3" alt=""></div>
+  </div>
+
+
+  <main class="desktop" id="desktop" aria-label="wishlists"></main>
+  <div class="windows" id="windows"></div>
+
+  <!-- add / edit a wish -->
+  <dialog id="wishDialog" aria-labelledby="wishDialogTitle">
+    <img class="perch perch-raven" src="assets/decor/corner-raven.webp" alt="">
+    <form id="wishForm" class="frame" novalidate>
+      <h2 id="wishDialogTitle">conjure a wish</h2>
+      <p class="sub">write it into the grimoire, by candlelight</p>
+      <div class="form-grid">
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="add an image">
+          <img id="dropPreview" alt="" hidden>
+          <span class="drop-hint" id="dropHint">drop, paste or <u>choose</u> an image<br><small>cut-out PNGs look magical</small></span>
+          <input type="file" id="wishFile" accept="image/*" hidden>
+          <button type="button" class="drop-clear" id="dropClear" hidden aria-label="remove image">✕</button>
+        </div>
+        <div class="fields">
+          <label>what is it<input type="text" name="title" maxlength="120" placeholder="velvet bell-sleeve dress" autocomplete="off"></label>
+          <label>where it lives<input type="text" name="link" inputmode="url" placeholder="https://…" autocomplete="off"></label>
+          <div class="row">
+            <label>price<input type="text" name="price" maxlength="24" placeholder="$48" autocomplete="off"></label>
+            <label>wishlist<select name="listId"></select></label>
+          </div>
+          <label>or an image link<input type="text" name="imgUrl" inputmode="url" placeholder="https://…/picture.png" autocomplete="off"></label>
+          <div class="moons" role="group" aria-label="how badly do you want it">
+            <span class="moons-label">how badly</span>
+            <span class="moons-row" id="moons"></span>
+          </div>
+          <label>whisper a note<textarea name="note" rows="2" maxlength="300" placeholder="in black or plum, size S"></textarea></label>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>never mind</button>
+        <button type="submit" class="btn" id="wishSubmit">✧ conjure</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- add / edit a wishlist -->
+  <dialog id="listDialog" aria-labelledby="listDialogTitle">
+    <form id="listForm" class="frame" novalidate>
+      <h2 id="listDialogTitle">a new wishlist</h2>
+      <p class="sub">a new shelf in the cabinet of curiosities</p>
+      <div class="fields">
+        <label>name it<input type="text" name="name" maxlength="40" placeholder="shoes, rings, candles…" autocomplete="off"></label>
+        <div class="field">choose its sticker <small>(or upload your own PNG below)</small></div>
+        <div class="icon-grid" id="iconGrid"></div>
+        <div class="own-icon" id="ownIcon">
+          <label class="btn ghost" for="listFile" tabindex="0">or upload your own PNG</label>
+          <input type="file" id="listFile" accept="image/*" hidden>
+          <img id="listPreview" alt="your icon" hidden>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn danger" id="banishList" hidden>banish wishlist</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" data-close>never mind</button>
+        <button type="submit" class="btn" id="listSubmit">✧ create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- yes / no -->
+  <dialog id="askDialog" class="ask">
+    <img class="perch perch-star" src="assets/decor/corner-star-north.webp" alt="">
+    <form method="dialog" class="frame">
+      <p id="askText"></p>
+      <div class="dialog-actions">
+        <button value="no" class="btn ghost" id="askNo">no</button>
+        <button value="yes" class="btn" id="askYes">yes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <canvas id="trail" aria-hidden="true"></canvas>
+
+  <script src="js/icons.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cursor.js"></script>
+</body>
+</html>

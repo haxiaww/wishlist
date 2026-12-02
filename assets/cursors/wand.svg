@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 32 32">
+  <!-- skinny, thorny ink arrow with a curling spiral tail -->
+  <g fill="none" stroke="#efeaf2" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+    <path d="M2 1.5L3 7L2.2 8.5L3.4 10L3 15L4.2 21L3.6 24.6L6.8 19.4L9.6 18.2L12 17.6L11 16.8L17.6 16.4L12.4 12.8L13.8 11.4L10.4 11.2L7.2 6.8Z" stroke-width="2"/>
+    <path d="M10 17.4Q13 22.6 18.2 24.4Q23.8 26.2 25 22.4Q25.6 19.6 22.8 19.9Q20.9 20.6 22.2 22.4" stroke-width="3.8"/>
+    <path d="M15.2 22.6L15.6 26.6M21 24.9L22.6 28.4" stroke-width="2.6"/>
+  </g>
+  <path d="M2 1.5L3 7L2.2 8.5L3.4 10L3 15L4.2 21L3.6 24.6L6.8 19.4L9.6 18.2L12 17.6L11 16.8L17.6 16.4L12.4 12.8L13.8 11.4L10.4 11.2L7.2 6.8Z" fill="#0b0710"/>
+  <g fill="none" stroke="#0b0710" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 17.4Q13 22.6 18.2 24.4Q23.8 26.2 25 22.4Q25.6 19.6 22.8 19.9Q20.9 20.6 22.2 22.4" stroke-width="1.9"/>
+    <path d="M15.2 22.6L15.6 26.6M21 24.9L22.6 28.4" stroke-width="1"/>
+  </g>
+  <path d="M4.4 9L5.2 15.4" stroke="#5d5468" stroke-width=".6" stroke-linecap="round"/>
+</svg>
