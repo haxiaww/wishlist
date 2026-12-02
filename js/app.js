@@ -358,6 +358,9 @@
     $('select', w).addEventListener('change', (e) => { w.dataset.sort = e.target.value; renderWindow(w); });
     spellSelect($('select', w));
     $('.grid', w).addEventListener('click', onCardClick);
+    $('.grid', w).addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card')) { e.preventDefault(); openWishView(e.target.dataset.id); }
+    });
     dragWin(w);
 
     host.append(w);
@@ -436,45 +439,86 @@
 
   function cardHTML(x) {
     const tilt = (((hash(x.id) % 7) - 3) * 0.6).toFixed(1);
-    const fr = FRAMES.find((f) => f.src === 'frame-baroque'); // one frame for every wish
-    const [hl, ht, hr, hb] = fr.hole;
-    const link = safeLink(x.link);
-    const img = safeImg(x.img);
-    return `<article class="card${x.granted ? ' granted' : ''}" data-id="${esc(x.id)}" style="--tilt:${tilt}deg">
-      <div class="hang" style="--ar:${fr.w}/${fr.h};--hl:${hl};--ht:${ht};--hr:${hr};--hb:${hb}">
-        <div class="pic ${fr.shape}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="nopic">☾</span>'}<span class="glass" aria-hidden="true"><i>${GLINT}</i><i>${GLINT}</i></span></div>
-        <img class="frame-img" src="assets/bg/${fr.src}.webp" alt="" draggable="false">
-      </div>
+    return `<article class="card${x.granted ? ' granted' : ''}" data-id="${esc(x.id)}" style="--tilt:${tilt}deg"
+      tabindex="0" role="button" aria-label="open ${esc(x.title)}">
+      ${portraitHTML(x)}
       <div class="plaque">
         <h3>${esc(x.title)}</h3>
-        <div class="meta"><span class="price">${esc(x.price || '')}</span>
-          <span class="want" title="want: ${x.want}/5">${'☾'.repeat(x.want)}<i>${'☾'.repeat(5 - x.want)}</i></span></div>
-        ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}
-        <div class="card-actions">
-          ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">visit ↗</a>` : ''}
-          <button type="button" data-act="edit" title="edit" aria-label="edit">✎</button>
-          <button type="button" data-act="grant">${x.granted ? '↺ unwish' : '✧ came true'}</button>
-          <button type="button" data-act="banish" title="banish" aria-label="delete">✕</button>
-        </div>
+        <div class="meta"><span class="price">${esc(x.price || '')}</span>${wantHTML(x)}</div>
       </div>
     </article>`;
   }
 
-  async function onCardClick(e) {
+  const wantHTML = (x) => `<span class="want" title="want: ${x.want}/5">${'☾'.repeat(x.want)}<i>${'☾'.repeat(5 - x.want)}</i></span>`;
+
+  // the baroque frame with the photo behind its glass
+  function portraitHTML(x) {
+    const fr = FRAMES.find((f) => f.src === 'frame-baroque'); // one frame for every wish
+    const [hl, ht, hr, hb] = fr.hole;
+    const img = safeImg(x.img);
+    return `<div class="hang" style="--ar:${fr.w}/${fr.h};--hl:${hl};--ht:${ht};--hr:${hr};--hb:${hb}">
+        <div class="pic ${fr.shape}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="nopic">☾</span>'}<span class="glass" aria-hidden="true"><i>${GLINT}</i><i>${GLINT}</i></span></div>
+        <img class="frame-img" src="assets/bg/${fr.src}.webp" alt="" draggable="false">
+      </div>`;
+  }
+
+  function onCardClick(e) {
+    const card = e.target.closest('.card');
+    if (card) openWishView(card.dataset.id);
+  }
+
+  // the moonlit glare on the glass follows the pointer
+  document.addEventListener('pointermove', (e) => {
+    const pic = e.target.closest?.('.hang')?.querySelector('.pic');
+    if (!pic) return;
+    const r = pic.getBoundingClientRect();
+    pic.style.setProperty('--gx', `${(((e.clientX - r.left) / r.width) * 70 + 5).toFixed(1)}%`);
+    pic.style.setProperty('--gy', `${(((e.clientY - r.top) / r.height) * 60 + 8).toFixed(1)}%`);
+  }, { passive: true });
+
+  /* ---------- a wish, opened ---------- */
+  const vd = $('#wishView');
+  let viewing = null;
+  function openWishView(id) {
+    const x = getWish(id);
+    if (!x) return;
+    viewing = x;
+    const link = safeLink(x.link);
+    $('.view-art', vd).innerHTML = portraitHTML(x);
+    $('.view-list', vd).textContent = getList(x.listId)?.name || '';
+    $('#viewTitle').textContent = x.title || 'a nameless wish';
+    $('.view-meta .price', vd).textContent = x.price || '';
+    $('.view-meta .want', vd)?.remove();
+    $('.view-meta', vd).insertAdjacentHTML('beforeend', wantHTML(x));
+    const note = $('.view-note', vd);
+    note.textContent = x.note || '';
+    note.hidden = !x.note;
+    const visit = $('.view-visit', vd);
+    visit.hidden = !link;
+    if (link) visit.href = link; else visit.removeAttribute('href');
+    $('[data-act="grant"]', vd).textContent = x.granted ? '↺ back on the wishlist' : '✧ it came true';
+    $('.view-tools', vd).hidden = !canEdit();
+    vd.classList.toggle('granted', !!x.granted);
+    if (!vd.open) vd.showModal();
+  }
+  vd.addEventListener('click', (e) => {
+    if (e.target === vd) return vd.close(); // click outside the card
     const b = e.target.closest('button[data-act]');
-    if (!b || !canEdit()) return;
-    const wish = getWish(b.closest('.card').dataset.id);
-    if (!wish) return;
-    const act = b.dataset.act;
-    if (act === 'edit') openWishDialog(wish.listId, wish);
+    if (b && viewing && canEdit()) wishAct(viewing, b.dataset.act);
+  });
+
+  async function wishAct(wish, act) {
+    if (act === 'edit') { vd.close(); openWishDialog(wish.listId, wish); }
     if (act === 'grant') {
       wish.granted = !wish.granted;
       wish.grantedAt = wish.granted ? Date.now() : null;
       await save();
       renderAll();
+      if (vd.open) openWishView(wish.id);
       toast(wish.granted ? '✧ a wish came true ✧' : 'back on the wishlist ☾');
     }
     if (act === 'banish') {
+      vd.close();
       if (!(await ask(`banish “${wish.title}”?`, 'banish', 'keep it'))) return;
       state.wishes = state.wishes.filter((x) => x !== wish);
       await save();

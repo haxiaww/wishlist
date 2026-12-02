@@ -106,6 +106,30 @@
     </form>
   </dialog>
 
+  <!-- a wish, opened: its portrait, note and everything you can do with it -->
+  <dialog id="wishView" aria-labelledby="viewTitle">
+    <div class="frame view">
+      <button type="button" class="view-x" data-close aria-label="close">✕</button>
+      <div class="view-grid">
+        <div class="view-art"></div>
+        <div class="view-info">
+          <p class="view-list"></p>
+          <h2 id="viewTitle"></h2>
+          <div class="view-meta"><span class="price"></span><span class="want"></span></div>
+          <p class="view-note"></p>
+          <div class="view-actions">
+            <a class="btn view-visit" target="_blank" rel="noopener noreferrer">visit ↗</a>
+            <div class="view-tools">
+              <button type="button" class="chip" data-act="grant"></button>
+              <button type="button" class="chip" data-act="edit">✎ edit</button>
+              <button type="button" class="chip quiet" data-act="banish">✕ banish</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- add / edit a wishlist -->
   <dialog id="listDialog" aria-labelledby="listDialogTitle">
     <form id="listForm" class="frame" novalidate>

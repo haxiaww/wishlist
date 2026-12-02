@@ -364,17 +364,6 @@ select option { background: var(--velvet); }
 .price { color: var(--lilac); }
 .want { color: var(--gold); letter-spacing: 1px; white-space: nowrap; }
 .want i { font-style: normal; opacity: .2; }
-.note {
-  margin: 6px 0 0; font-family: var(--f-hand); font-size: 1.2rem; line-height: 1.15; color: var(--lilac);
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
-.card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
-.card-actions a, .card-actions button {
-  padding: 2px 9px; font-size: .8rem; text-decoration: none;
-  border: 1px dashed rgba(201, 167, 232, .45); border-radius: 999px; background: none; color: var(--mist);
-}
-.card-actions a { background: var(--lilac); color: var(--void); border-style: solid; }
-.card-actions a:hover, .card-actions button:hover { background: var(--lilac); color: var(--void); }
 .card.granted .pic img { filter: sepia(.25) saturate(.8); }
 /* "came true": a plum wax seal pressed onto the frame, lettered in chalk */
 .card.granted::after {
@@ -611,20 +600,25 @@ dialog .dialog-actions {
   0%, 100% { background-position: 50% 0, 50% 50%, 30% 100%, 72% 104%; }
   50% { background-position: 50% 0, 50% 50%, 38% 82%, 64% 86%; }
 }
-/* moonlight sweeping across the glass */
+/* old convex glass: it catches the light the instant you hover, in step with the frame lifting.
+   a glare follows the pointer, a curved reflection rests on the upper-left of the dome,
+   a faint rim of light circles the edge */
 .pic::after {
   z-index: 2; opacity: 0; mix-blend-mode: screen;
-  background: linear-gradient(115deg, transparent 38%, rgba(233, 220, 250, .0) 42%, rgba(233, 220, 250, .32) 48%,
-    rgba(255, 250, 255, .5) 50%, rgba(233, 220, 250, .32) 52%, transparent 60%) no-repeat;
-  background-size: 260% 100%; background-position: 130% 0;
+  background:
+    radial-gradient(circle at var(--gx, 34%) var(--gy, 28%), rgba(255, 248, 255, .34), rgba(226, 210, 250, .1) 16%, transparent 36%),
+    radial-gradient(closest-side, transparent 88%, rgba(226, 210, 250, .2) 95%, transparent 100%),
+    linear-gradient(180deg, rgba(233, 220, 250, .1), transparent 40%);
+  transition: opacity .2s ease, background-position .2s;
 }
-.card:hover .pic::after { animation: moonsheen 3.4s cubic-bezier(.3, .1, .3, 1) infinite; }
-@keyframes moonsheen {
-  0% { opacity: 0; background-position: 130% 0; }
-  4% { opacity: 1; }
-  28% { opacity: 1; background-position: -30% 0; }
-  34%, 100% { opacity: 0; background-position: -30% 0; }
+.card:hover .pic::after, .view-art .pic::after { opacity: 1; }
+.pic .glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
+  background: radial-gradient(ellipse 74% 82% at 60% 62%, transparent 72%, rgba(250, 244, 255, .4) 76%, transparent 81%);
+  -webkit-mask: linear-gradient(140deg, #000 14%, transparent 44%); mask: linear-gradient(140deg, #000 14%, transparent 44%);
+  transform: translate(6px, 6px); transition: opacity .2s ease, transform .45s cubic-bezier(.2, .7, .3, 1);
 }
+.card:hover .pic .glass::before, .view-art .pic .glass::before { opacity: 1; transform: none; }
 /* two black glints flashing on the glass */
 .pic .glass { z-index: 3; }
 .pic .glass i { position: absolute; width: 26px; height: 26px; margin: -13px; opacity: 0; }
@@ -637,7 +631,7 @@ dialog .dialog-actions {
 
 /* buttons + menu: a quiet glow instead of wiggles */
 .btn:hover { background: #e9dcf5; box-shadow: none; }
-.ghost-sm:hover, .card-actions a:hover, .card-actions button:hover, .btn.ghost:hover {
+.ghost-sm:hover, .btn.ghost:hover {
   box-shadow: 0 0 12px rgba(201, 167, 232, .45);
 }
 .menubar button, .menubar label { transition: text-shadow .4s, background .4s; }
@@ -760,7 +754,7 @@ body[data-frame="lace"] .bg-frame, body[data-frame="ribbon"] .bg-frame { filter:
 
 /* ---------- online: read-only for visitors, a tiny key to unlock editing ---------- */
 body.readonly .icon.new, body.readonly .edit-list, body.readonly .add-here,
-body.readonly .card-actions button { display: none !important; }
+body.readonly .view-tools { display: none !important; }
 body.readonly .icon { cursor: var(--cur-hover); }
 /* the key sits inside the lace, bottom-left: easy to find for you, quiet enough for visitors */
 .key-btn {
@@ -861,3 +855,45 @@ body[data-hem="both"] dialog::before {
   filter: brightness(.7) sepia(.4) hue-rotate(225deg) saturate(1.5);
 }
 body[data-hem="both"] dialog .frame { padding-top: 40px; }
+
+/* ---------- a wish, opened: portrait on the left, the rest on velvet ---------- */
+.card { cursor: var(--cur-hover); }
+.card:focus-visible { outline: 1px dashed var(--lilac); outline-offset: 6px; border-radius: 10px; }
+#wishView { width: min(720px, 94vw); }
+.view { position: relative; }
+dialog .frame > .view-x {
+  position: absolute; top: 34px; right: 44px; z-index: 6; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px dashed rgba(201, 167, 232, .45); background: none; color: var(--mist); font-size: .9rem;
+}
+.view-x:hover { background: var(--lilac); color: var(--void); }
+.view-grid { display: grid; grid-template-columns: 250px 1fr; gap: 28px; align-items: center; }
+.view-art .hang { width: 100%; }
+.view-info { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.view-list { margin: 0; font-family: var(--f-label); font-size: .95rem; letter-spacing: .12em; color: #b89fd6; opacity: .8; }
+.view-list::before { content: "✧ "; }
+dialog .frame.view h2 { margin: 0; text-align: left; font-size: 2rem; line-height: 1.1; overflow-wrap: anywhere; }
+dialog .frame.view h2::after { display: none; }
+.view-meta { display: flex; align-items: baseline; gap: 16px; font-size: 1.15rem; }
+.view-meta .want { font-size: 1.1rem; }
+.view-note {
+  margin: 0; padding: 10px 14px; border-left: 1px dashed rgba(201, 167, 232, .4);
+  font-family: var(--f-hand); font-size: 1.3rem; line-height: 1.2; color: #d9c6ec; overflow-wrap: anywhere;
+}
+.view-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 6px; }
+.view-visit { text-decoration: none; }
+.view-visit[hidden], .view-tools[hidden], .view-note[hidden] { display: none; }
+.view-tools { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px dashed rgba(201, 167, 232, .22); width: 100%; }
+.chip {
+  padding: 4px 12px; border-radius: 999px; font-size: .85rem;
+  border: 1px dashed rgba(201, 167, 232, .45); background: none; color: var(--mist);
+}
+.chip:hover { background: var(--lilac); color: var(--void); }
+.chip.quiet { margin-left: auto; border-color: transparent; color: #a98fc4; }
+.chip.quiet:hover { background: none; color: #f0b8c8; }
+#wishView.granted .view-art { filter: sepia(.2) saturate(.85); }
+@media (max-width: 640px) {
+  .view-grid { grid-template-columns: 1fr; gap: 14px; }
+  .view-art { width: 200px; margin: 0 auto; }
+  dialog .frame.view h2 { text-align: center; }
+  .view-meta, .view-list { justify-content: center; text-align: center; }
+}
