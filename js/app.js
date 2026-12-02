@@ -371,7 +371,7 @@
 
   function cardHTML(x) {
     const tilt = (((hash(x.id) % 7) - 3) * 0.6).toFixed(1);
-    const fr = FRAMES[hash(x.id + 'frame') % FRAMES.length];
+    const fr = FRAMES.find((f) => f.src === 'frame-baroque'); // one frame for every wish
     const [hl, ht, hr, hb] = fr.hole;
     const link = safeLink(x.link);
     const img = safeImg(x.img);
