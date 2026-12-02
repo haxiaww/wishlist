@@ -67,6 +67,7 @@
      online  (on Netlify): one shared wishlist for everyone, read-only until unlocked with the passcode
      local   (no server, e.g. a plain localhost preview): saved in this browser only, always editable */
   let mode = 'local';
+  let onlineEmpty = false; // true until the shared wishlist has been saved once
   let passcode = '';
   const canEdit = () => mode === 'local' || !!passcode;
 
@@ -100,6 +101,7 @@
         const r = await api('/api/wishes', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state }) });
         if (r.status === 401) { lock(); throw new Error('the passcode no longer works'); }
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+        onlineEmpty = false;
         renderAll();
       } catch (err) { toast('could not save ☹ ' + err.message); }
     });
@@ -833,9 +835,10 @@
     } catch { /* no server: local mode */ }
     if (remote) {
       mode = 'online';
+      onlineEmpty = !remote.state;
       state = remote.state ? normalise(remote.state) : DEFAULT();
       const kept = localStorage.getItem('wg:pass');
-      if (kept) await tryUnlock(kept).catch(() => localStorage.removeItem('wg:pass'));
+      if (kept) { await tryUnlock(kept).catch(() => localStorage.removeItem('wg:pass')); if (passcode) bringLocalOnline(); }
     } else {
       const saved = await Store.get('state').catch(() => null);
       state = saved ? normalise(saved) : DEFAULT();
@@ -844,6 +847,22 @@
     applyAccess();
     paintSky();
     renderDesktop();
+  }
+
+  // the first time the shared wishlist is unlocked, carry over the layout (lists, icons,
+  // positions, wishes) this browser saved before, so nothing resets to the starter icons
+  async function bringLocalOnline() {
+    if (!onlineEmpty) return;
+    const local = await Store.get('state').catch(() => null);
+    if (!local || !local.lists?.length) return;
+    const n = local.wishes?.length || 0;
+    if (!(await ask(`bring your wishlists from this browser online? (${local.lists.length} wishlist${local.lists.length === 1 ? '' : 's'}, ${n} wish${n === 1 ? '' : 'es'})`, 'yes, bring them', 'no'))) return;
+    state = normalise(local);
+    openWins.forEach((w) => closeWin(w));
+    renderDesktop();
+    await save();
+    onlineEmpty = false;
+    toast('✧ your wishlists are online ✧');
   }
 
   /* ---------- the little key: unlock / lock editing ---------- */
@@ -866,15 +885,7 @@
       await tryUnlock(code);
       pd.close();
       toast('✧ unlocked: you can edit now ✧');
-      // first time online: offer to bring up wishes that were saved in this browser before
-      const local = await Store.get('state').catch(() => null);
-      if (local && local.wishes?.length && !state.wishes.length &&
-          await ask(`this browser has ${local.wishes.length} wish${local.wishes.length === 1 ? '' : 'es'} saved from before. put them online?`, 'yes, bring them', 'no')) {
-        state = normalise(local);
-        renderDesktop();
-        await save();
-        toast('✧ your wishes are online ✧');
-      }
+      bringLocalOnline();
     } catch (err) {
       $('#passErr').textContent = err.message;
     }
