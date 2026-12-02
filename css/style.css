@@ -587,8 +587,51 @@ dialog .dialog-actions {
 .card:hover .hang { filter: drop-shadow(0 0 16px rgba(201, 167, 232, .35)) drop-shadow(0 12px 14px rgba(0, 0, 0, .6)); }
 .plaque { transition: box-shadow .6s; }
 .card:hover .plaque { box-shadow: 0 0 0 1px rgba(201, 167, 232, .22), 0 0 26px rgba(122, 79, 163, .45), 0 8px 18px rgba(0, 0, 0, .45); }
-.pic img { transition: transform 1.2s ease, filter 1.2s ease; }
-.card:hover .pic img { transform: scale(1.05); filter: brightness(1.08) saturate(1.05); }
+/* ---------- the enchanted mirror: hovering a photo ----------
+   the photo rests dim behind old glass; on hover it surfaces from the dark, moonlight sweeps
+   across the glass, the edges sink into candle-shadow, mist curls up and two glints flash */
+.pic img { filter: brightness(.84) saturate(.82) contrast(1.04); transition: filter 1.6s ease; }
+.card:hover .pic img { filter: brightness(1.04) saturate(1.06) contrast(1.06); }
+.pic::before, .pic::after, .pic .glass { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+/* candle-shadow vignette + a lilac flame-glow above + mist at the foot of the glass */
+.pic::before {
+  z-index: 1; opacity: 0; transition: opacity 1.2s ease;
+  background:
+    radial-gradient(70% 34% at 50% 0%, rgba(214, 190, 240, .22), transparent 70%),
+    radial-gradient(closest-side, transparent 58%, rgba(10, 3, 16, .72) 100%),
+    radial-gradient(40% 18% at 30% 100%, rgba(225, 210, 245, .22), transparent 70%),
+    radial-gradient(46% 20% at 72% 104%, rgba(200, 180, 235, .2), transparent 70%);
+  background-repeat: no-repeat;
+}
+.card:hover .pic::before { opacity: 1; animation: candle 3.2s ease-in-out infinite, mist 7s ease-in-out infinite; }
+@keyframes candle { 0%, 100% { filter: brightness(1); } 23% { filter: brightness(1.18); } 31% { filter: brightness(.92); } 58% { filter: brightness(1.1); } 71% { filter: brightness(.96); } }
+@keyframes mist {
+  0%, 100% { background-position: 50% 0, 50% 50%, 30% 100%, 72% 104%; }
+  50% { background-position: 50% 0, 50% 50%, 38% 82%, 64% 86%; }
+}
+/* moonlight sweeping across the glass */
+.pic::after {
+  z-index: 2; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(115deg, transparent 38%, rgba(233, 220, 250, .0) 42%, rgba(233, 220, 250, .32) 48%,
+    rgba(255, 250, 255, .5) 50%, rgba(233, 220, 250, .32) 52%, transparent 60%) no-repeat;
+  background-size: 260% 100%; background-position: 130% 0;
+}
+.card:hover .pic::after { animation: moonsheen 4.8s ease-in-out infinite .3s; }
+@keyframes moonsheen {
+  0% { opacity: 0; background-position: 130% 0; }
+  8% { opacity: 1; }
+  45% { opacity: 1; background-position: -30% 0; }
+  52%, 100% { opacity: 0; background-position: -30% 0; }
+}
+/* two black glints flashing on the glass */
+.pic .glass { z-index: 3; }
+.pic .glass i { position: absolute; width: 26px; height: 26px; margin: -13px; opacity: 0; }
+.pic .glass i:nth-child(1) { left: 28%; top: 26%; }
+.pic .glass i:nth-child(2) { left: 70%; top: 62%; width: 18px; height: 18px; margin: -9px; }
+.pic .glass svg { display: block; width: 100%; height: 100%; overflow: visible; fill: #07030b;
+  filter: drop-shadow(0 0 2px rgba(240, 225, 255, .95)) drop-shadow(0 0 9px rgba(170, 120, 230, .9)); }
+.card:hover .pic .glass i { animation: haze 2.8s ease-in-out infinite; }
+.card:hover .pic .glass i:nth-child(2) { animation-delay: -1.5s; animation-duration: 3.3s; }
 
 /* buttons + menu: a quiet glow instead of wiggles */
 .btn:hover { background: #e9dcf5; box-shadow: none; }
@@ -621,7 +664,15 @@ body[data-frame="engraved"] .bg-frame { display: block; border: solid; border-im
 body[data-frame="chalk"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/chalk.webp") 230 300 / 115px 150px / 0 space; }
 body[data-frame="roselace"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/roselace.webp") 300 / 120px / 0 round; }
 body[data-frame="spirals"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/spirals.webp") 400 / 120px / 0 round; }
-body[data-frame="lace"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/lace.webp") 230 260 / 70px 80px / 0 round; }
+/* black lace: one seamless strip (a run of lace + its mirror), laid along all four edges */
+body[data-frame="lace"] .bg-frame {
+  display: block;
+  background:
+    url("../assets/frames/lace-top.webp") center top / auto 84px repeat-x,
+    url("../assets/frames/lace-bottom.webp") center bottom / auto 84px repeat-x,
+    url("../assets/frames/lace-left.webp") left center / 84px auto repeat-y,
+    url("../assets/frames/lace-right.webp") right center / 84px auto repeat-y;
+}
 body[data-frame="ribbon"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/ribbon.webp") 140 155 / 52px 58px / 0 round; }
 body[data-frame="engraved"], body[data-frame="chalk"], body[data-frame="roselace"], body[data-frame="spirals"] { --fpad: 56px; }
 body[data-frame="lace"], body[data-frame="ribbon"] { --fpad: 40px; }
@@ -666,6 +717,7 @@ body[data-frame="lace"] .bg-frame, body[data-frame="ribbon"] .bg-frame { filter:
   dialog .corner,   .sky .hill, .sky .shade-img { opacity: .5; }
   .flutter { display: none !important; }
   .bg-frame { border-image-width: 40px !important; background-size: 150px !important; }
+  body[data-frame="lace"] .bg-frame { background-size: auto 48px, auto 48px, 48px auto, 48px auto !important; }
 
 }
 

@@ -440,7 +440,7 @@
     const img = safeImg(x.img);
     return `<article class="card${x.granted ? ' granted' : ''}" data-id="${esc(x.id)}" style="--tilt:${tilt}deg">
       <div class="hang" style="--ar:${fr.w}/${fr.h};--hl:${hl};--ht:${ht};--hr:${hr};--hb:${hb}">
-        <div class="pic ${fr.shape}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="nopic">☾</span>'}</div>
+        <div class="pic ${fr.shape}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="nopic">☾</span>'}<span class="glass" aria-hidden="true"><i>${GLINT}</i><i>${GLINT}</i></span></div>
         <img class="frame-img" src="assets/bg/${fr.src}.webp" alt="" draggable="false">
       </div>
       <div class="plaque">
