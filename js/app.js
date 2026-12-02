@@ -784,10 +784,10 @@
       return `<i class="${i % 3 ? 'ink' : 'lit'}" style="--dx:${dx}px;--dy:${dy}px;--sw:${sway}px;--s:${s}px;--d:${d}s;--w:${w}s"></i>`;
     }).join('') +
       // a few black hearts, like the one in her hand, carried along in the stream
-      Array.from({ length: 6 }, (_, i) => {
-        const dx = -(200 + ((i * 89) % 280)), dy = -50 + ((i * 37) % 80), s = 15 + ((i * 5) % 9);
-        const d = (8 + (i % 3) * 1.6).toFixed(2), w = (-(i * 1.55)).toFixed(2), sway = 14 + ((i * 11) % 18);
-        return `<i class="heart" style="--dx:${dx}px;--dy:${dy}px;--sw:${sway}px;--s:${s}px;--d:${d}s;--w:${w}s;--r:${(i % 2 ? 1 : -1) * (12 + i * 4)}deg"><svg viewBox="0 0 20 18"><path d="M10 17.5C4 13 .5 9.6.5 5.6.5 2.8 2.7.6 5.4.6c1.9 0 3.6 1.1 4.6 2.7C11 1.7 12.7.6 14.6.6c2.7 0 4.9 2.2 4.9 5 0 4-3.5 7.4-9.5 11.9z"/></svg></i>`;
+      Array.from({ length: 3 }, (_, i) => {
+        const dx = -(220 + i * 110), dy = -40 + ((i * 37) % 60), s = 9 + (i % 2) * 2; // no bigger than the heart she holds
+        const d = (9 + i * 1.7).toFixed(2), w = (-(i * 3.1)).toFixed(2), sway = 12 + i * 6;
+        return `<i class="heart" style="--dx:${dx}px;--dy:${dy}px;--sw:${sway}px;--s:${s}px;--d:${d}s;--w:${w}s;--r:${(i % 2 ? 1 : -1) * (10 + i * 5)}deg"><svg viewBox="0 0 24 15"><path d="M12 14.6C5.2 11.4.4 8.4.4 4.6.4 2.1 2.6.4 5.3.4c2.9 0 5.2 1.6 6.7 3.6C13.5 2 15.8.4 18.7.4c2.7 0 4.9 1.7 4.9 4.2 0 3.8-4.8 6.8-11.6 10z"/></svg></i>`;
       }).join('');
   }
   if (document.body.dataset.flutter !== 'none') {
