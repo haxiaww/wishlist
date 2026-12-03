@@ -1304,3 +1304,5 @@ dialog .drop .tf-box i[data-h="ne"] { left: 100%; top: 0; cursor: nesw-resize; }
 dialog .drop.transforming .drop-clear { display: none; }
 /* no close button on the tarot card: click outside it or press Esc */
 body[data-view="tarot"] #wishView .frame > .view-x { display: none; }
+/* the back wears the same edge as the face: a thin bone border with the ring just outside it */
+body[data-view="tarot"] .view-back { border: 1px solid var(--bone); outline: 1px solid rgba(243, 234, 216, .55); outline-offset: 5px; box-sizing: border-box; background-clip: padding-box; }
