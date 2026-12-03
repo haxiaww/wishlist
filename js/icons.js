@@ -304,7 +304,84 @@ window.CutPaper = (() => {
     `<path d="M-.5 -2.6Q-3 -7 -5 -7.6M.5 -2.6Q3 -7 5 -7.6" fill="none" stroke="currentColor" stroke-width=".7"/>` +
     `<circle cx="-7.4" cy="-3.6" r="1.3" fill="var(--void, #0e0614)"/><circle cx="7.4" cy="-3.6" r="1.3" fill="var(--void, #0e0614)"/></g>`;
 
+  /* thorns that follow the real stem: sample the two stem curves, then pin hooked prickles along them */
+  const STEM_PTS = (() => {
+    const pts = [];
+    for (const d of [STEM_L, STEM_T]) {
+      const n = d.match(/-?\d+(\.\d+)?/g).map(Number);
+      let p = [n[0], n[1]];
+      for (let i = 2; i + 5 < n.length; i += 6) {
+        const [a, b, c, e] = [p, [n[i], n[i + 1]], [n[i + 2], n[i + 3]], [n[i + 4], n[i + 5]]];
+        for (let k = 0; k < 24; k++) {
+          const t = k / 24, u = 1 - t;
+          pts.push([0, 1].map((j) => u * u * u * a[j] + 3 * u * u * t * b[j] + 3 * u * t * t * c[j] + t * t * t * e[j]));
+        }
+        p = e;
+      }
+    }
+    pts.push([104, 10]);
+    const len = [0];
+    for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return { pts, len, total: len[len.length - 1] };
+  })();
+  // a point on the stem at fraction t (0 = foot of the left edge, 1 = end of the top edge), with its direction and its inner/outer normal
+  const onStem = (t) => {
+    const { pts, len, total } = STEM_PTS, s = t * total;
+    let i = 1;
+    while (i < pts.length - 1 && len[i] < s) i++;
+    const k = (s - len[i - 1]) / (len[i] - len[i - 1] || 1), [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    const dl = Math.hypot(x1 - x0, y1 - y0) || 1, tx = (x1 - x0) / dl, ty = (y1 - y0) / dl;
+    return { x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k, tx, ty, nx: -ty, ny: tx };
+  };
+  // a curved prickle, base on the stem, leaning and hooking toward the stem's tip; side 1 = inside the frame, -1 = outside
+  const prickle = (t, side, s = 5, off = 0) => {
+    const p = onStem(t), nx = p.nx * side, ny = p.ny * side, x = p.x + nx * off, y = p.y + ny * off;
+    const deg = Math.atan2(nx, -ny) * 180 / Math.PI, fwd = Math.cos(deg * Math.PI / 180) * p.tx + Math.sin(deg * Math.PI / 180) * p.ty > 0 ? 1 : -1;
+    const b = s * .42;
+    return `<path transform="translate(${f(x)} ${f(y)}) rotate(${f(deg + fwd * 28)}) scale(${fwd} 1)" d="M${f(-b)} .6Q${f(-b * .1)} ${f(-s * .5)} ${f(s * .28)} ${f(-s)}Q${f(b * .25)} ${f(-s * .38)} ${f(b)} .6Z"/>`;
+  };
+  // thorns along the whole stem, alternating sides, a little uneven so they look grown rather than stamped
+  const prickles = (n, s = 5, from = .04, to = .96) => Array.from({ length: n }, (_, i) =>
+    prickle(from + (to - from) * (i + ((i * 37) % 7) / 18) / n, i % 2 ? 1 : -1, s * (.75 + ((i * 53) % 5) / 10))).join('');
+  // a stem twisted with a thinner thorny cane, crossing it back and forth
+  const braid = (amp = 2.6, waves = 7) => {
+    let d = '';
+    for (let i = 0; i <= 160; i++) {
+      const t = i / 160, p = onStem(t), o = Math.sin(t * Math.PI * 2 * waves) * amp * (1 - t * .5);
+      d += (i ? 'L' : 'M') + f(p.x + p.nx * o) + ' ' + f(p.y + p.ny * o);
+    }
+    return d;
+  };
+
   const CORNERS = {
+    // ---- thorny vines ----
+    thorny: wrap(stem() +
+      curl('M12 56C18 54 23 49 22 44C21 40 17 40 17 43C17 45 19 46 20 45') + curl('M58 10C60 16 66 20 70 18C73 16 72 13 70 13C68 13 68 15 69 16') +
+      curl('M20 14C24 20 30 24 34 22C38 20 37 15 33 15C30 15 29 18 31 19', 1.5),
+      prickles(20, 7.6) + leaf(11, 96, 200, 8) + leaf(11, 47, 195, 7) + leaf(48, 12, -95, 7) + leaf(95, 12, -80, 6) +
+      `<circle cx="12" cy="113" r="2.6"/><circle cx="7.5" cy="109" r="1.5"/><path d="${star(114, 6, 5)}"/>`),
+    briar: wrap(stem() +
+      curl('M12 56C18 54 23 49 22 44') + curl('M74 9C76 15 80 18 84 17'),
+      prickles(17, 7.8) + leaf(11, 96, 200, 8) + leaf(48, 12, -95, 7) + leaf(95, 12, -80, 6) +
+      `<g fill="none" stroke="currentColor" stroke-linecap="round">${rose(24, 22, 7)}</g>` +
+      bud(113, 6, 60) + bud(86, 18, 170) + bud(19, 66, 250) + `<circle cx="12" cy="113" r="2.4"/>`),
+    crown: wrap(
+      `<path stroke-width="2.1" d="${STEM_L}"/><path stroke-width="1.6" d="${STEM_T}"/><path stroke-width="1.1" d="M104 10C108 9 111 8 113 6"/>` +
+      `<path stroke-width="1.1" d="${braid()}"/>` + curl('M20 14C24 20 30 24 34 22C38 20 37 15 33 15C30 15 29 18 31 19', 1.4),
+      prickles(22, 6.2, .03, .97) + `<path d="${star(114, 6, 5.4)}"/><path d="${star(33, 30, 2.4)}"/><circle cx="12" cy="113" r="2.4"/>`),
+    thornmoon: wrap(stem() +
+      `<path stroke-width=".8" d="M44 12V31"/>` + curl('M12 56C18 54 23 49 22 44C21 40 17 40 17 43'),
+      prickles(17, 7.2) + leaf(11, 96, 200, 8) + leaf(13, 30, -35, 6) + leaf(78, 10, 95, 7) +
+      crescent(44, 38, 6.5) + `<path d="${star(27, 30, 2.6)}"/><path d="${star(60, 26, 2)}"/><path d="${star(114, 6, 5)}"/><circle cx="12" cy="113" r="2.6"/>`),
+    thornstar: wrap(stem(.95) +
+      curl('M58 10C60 16 66 20 70 18C73 16 72 13 70 13') + curl('M20 14C24 20 30 24 34 22C38 20 37 15 33 15C30 15 29 18 31 19', 1.4),
+      prickles(17, 7) + leaf(11, 96, 200, 8) + leaf(48, 12, -95, 7) +
+      // a few prickles flower into tiny stars at their tips
+      [[.2, 1], [.42, 1], [.66, 1], [.84, 1]].map(([t, side], i) => {
+        const p = onStem(t), r = [2.6, 3.2, 2.4, 2.9][i], o = 9.5;
+        return `<path d="${star(+f(p.x + p.nx * side * o), +f(p.y + p.ny * side * o), r)}"/>`;
+      }).join('') + `<path d="${star(114, 6, 5)}"/><circle cx="12" cy="113" r="2.6"/>`),
+    // ---- earlier vines ----
     classic: CORNER,
     rose: wrap(stem() +
       curl('M12 56C18 54 23 49 22 44') + curl('M74 9C76 15 80 18 84 17'),

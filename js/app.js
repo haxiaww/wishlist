@@ -886,7 +886,7 @@
     hem: ['none', 'hang', 'trim', 'petticoat', 'both'], // lace on the velvet pop-ups
     view: ['tarot', 'spread', 'mirror', 'y2k', 'velvet'], // an opened wish
     card: ['oval', 'moons', 'gothic', 'engraved'], // the tarot card's face
-    vine: ['classic', 'rose', 'moon', 'bramble', 'ivy', 'nightshade', 'moth', 'bells', 'trailing'], // the corner vines on pop-ups and windows
+    vine: ['classic', 'thorny', 'briar', 'crown', 'thornmoon', 'thornstar', 'rose', 'moon', 'bramble', 'ivy', 'nightshade', 'moth', 'bells', 'trailing'], // the corner vines on pop-ups and windows
   };
   const params = new URLSearchParams(location.search);
   Object.entries(LOOK).forEach(([key, opts]) => {
