@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <!-- bony pointing hand: drawn twice, ink outline then bone -->
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 32 32">
+  <!-- bony pointing hand: drawn twice, white outline, black bones -->
   <g fill="none" stroke-linecap="round">
-    <g stroke="#0e0614" stroke-width="4.4">
+    <g stroke="#f3ead8" stroke-width="4.6">
       <path d="M10 2.5V6M10 8.2V12M10 14.2V17.6"/>
       <path d="M14.4 15V17M18.4 16V18M22 17.6V19"/>
       <path d="M10.2 20L11 25.6M14.4 19.4L14 25.8M18.4 20.4L17 26M22 21.2L20 26.2"/>
       <path d="M7.6 23.2L5.6 19.4M4.8 17.6L3.8 14.6"/>
       <path d="M11 29H13M15.4 29H18.4"/>
     </g>
-    <g stroke="#f3ead8" stroke-width="2.3">
+    <g stroke="#0b0710" stroke-width="2.5">
       <path d="M10 2.5V6M10 8.2V12M10 14.2V17.6"/>
       <path d="M14.4 15V17M18.4 16V18M22 17.6V19"/>
       <path d="M10.2 20L11 25.6M14.4 19.4L14 25.8M18.4 20.4L17 26M22 21.2L20 26.2"/>
@@ -16,5 +16,5 @@
       <path d="M11 29H13M15.4 29H18.4"/>
     </g>
   </g>
-  <path d="M26 3L26.8 5.2L29 6L26.8 6.8L26 9L25.2 6.8L23 6L25.2 5.2Z" fill="#e8c77a" stroke="#0e0614" stroke-width=".7"/>
+  <path d="M26 3L26.8 5.2L29 6L26.8 6.8L26 9L25.2 6.8L23 6L25.2 5.2Z" fill="#0b0710" stroke="#f3ead8" stroke-width=".9"/>
 </svg>
