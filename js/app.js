@@ -320,9 +320,9 @@
         <div class="lights">
           <button type="button" class="light close" title="close" aria-label="close">✕</button>
           <button type="button" class="light zoom" title="bigger / smaller" aria-label="resize">◇</button>
+          <button type="button" class="light edit-list" title="edit this wishlist" aria-label="edit this wishlist">✎</button>
         </div>
         <h2 class="win-title"></h2>
-        <button type="button" class="ghost-sm edit-list">✎ edit</button>
       </header>
       <div class="toolbar">
         <div class="tabs" role="tablist">
