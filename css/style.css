@@ -270,7 +270,7 @@ body:not([data-flutter="none"]) .flutter { display: block; }
 
 .titlebar {
   position: relative; flex: none; display: flex; align-items: center; gap: 12px;
-  height: 56px; padding: 0 24px 0 68px; /* everything sits a little to the right, clear of the left corner vine */
+  height: 56px; padding: 0 56px; justify-content: flex-end;
   border-bottom: 1.5px solid var(--bone);
   background: repeating-linear-gradient(90deg, #120818 0 14px, #26122f 14px 28px);
   user-select: none; touch-action: none;
@@ -1304,3 +1304,9 @@ dialog .drop.has-img.dragging { cursor: grabbing; }
 /* the close button clear of the star garland: a little way down the card's right side */
 body[data-view="tarot"] #wishView .frame > .view-x { top: 64px; right: -50px; }
 @media (max-width: 640px) { body[data-view="tarot"] #wishView .frame > .view-x { top: 64px; right: 6px; } }
+
+/* the window's buttons gather on the right (edit, then the two round ones); the name stays centred on the bar */
+.titlebar .win-title { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: calc(100% - 340px); pointer-events: none; }
+.titlebar .edit-list { order: 1; }
+.titlebar .lights { order: 2; }
+@media (max-width: 640px) { .titlebar { padding: 0 14px; } .titlebar .win-title { max-width: calc(100% - 200px); } }
