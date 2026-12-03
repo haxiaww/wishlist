@@ -593,6 +593,7 @@ body[data-deal="moon"] .s-flash { --fx: fx-flash-moon; }
 /* the switcher, only on localhost */
 .deal-pick { position: fixed; left: 14px; bottom: 14px; z-index: 2147483647; display: flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 10px;
   background: rgba(18, 7, 27, .88); border: 1px solid rgba(201, 167, 232, .45); color: #e8dcf5; font: 14px/1 "Cormorant Garamond", Georgia, serif; }
+#wishView .deal-pick { position: absolute; left: 50%; bottom: -62px; transform: translateX(-50%); white-space: nowrap; }
 .deal-pick select, .deal-pick button { font: inherit; color: inherit; background: #1e0c2c; border: 1px solid rgba(201, 167, 232, .45); border-radius: 6px; padding: 3px 6px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   body[data-deal] #wishView[open] .frame { animation: none; } body[data-deal] #wishView[open] .view-back { animation: none; transform: rotateY(180deg); }

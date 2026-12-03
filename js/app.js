@@ -564,6 +564,8 @@
       replay();
     });
     $('button', pick).addEventListener('click', replay);
+    // an open card blocks the page, so the switcher rides along inside it
+    new MutationObserver(() => { (vd.open ? vd : document.body).append(pick); }).observe(vd, { attributes: true, attributeFilter: ['open'] });
   }); // after LOOK below has set body[data-deal]
   vd.addEventListener('close', () => vd.classList.remove('dealt'));
   vd.addEventListener('click', (e) => {
