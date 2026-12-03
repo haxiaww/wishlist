@@ -1292,14 +1292,15 @@ body[data-vine="trailing"] .corner { width: 168px; height: 168px; }
 dialog .drop img { object-position: var(--px, 50%) var(--py, 50%); transform-origin: var(--px, 50%) var(--py, 50%); transform: scale(var(--z, 1));
   /* zoomed in, keep the photo inside the oval: clip to where the oval sits once the scale is applied */
   clip-path: ellipse(calc(50% / var(--z, 1)) calc(50% / var(--z, 1)) at calc(var(--px, 50%) + (50% - var(--px, 50%)) / var(--z, 1)) calc(var(--py, 50%) + (50% - var(--py, 50%)) / var(--z, 1))); }
-dialog .drop.has-img { cursor: grab; touch-action: none; }
-dialog .drop.has-img.dragging { cursor: grabbing; }
-.crop-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: .85rem; color: var(--lilac); }
-.crop-row[hidden] { display: none; }
-.crop-zoom { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; }
-.crop-zoom input { flex: 1; accent-color: #b693d9; }
-.crop-tip { width: 100%; text-align: center; font-family: var(--f-hand); font-size: 1rem; color: rgba(201, 167, 232, .7); }
-.crop-btn { background: none; border: 0; padding: 0; color: var(--lilac); font: inherit; text-decoration: underline; text-underline-offset: 3px; opacity: .8; }
-.crop-btn:hover { opacity: 1; }
+/* double-click the photo to transform it, like Canva: the whole image shows faintly past the oval inside a box with corner handles */
+dialog .drop .tf { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+dialog .drop .tf[hidden] { display: none; }
+dialog .drop #dropGhost { inset: auto; width: auto; height: auto; max-width: none; border-radius: 0; clip-path: none; transform: none; object-fit: fill; opacity: .38; pointer-events: none; z-index: auto; }
+dialog .drop .tf-box { position: absolute; pointer-events: auto; cursor: move; touch-action: none;
+  outline: 1.5px solid #efe2ff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0, 0, 0, .35); }
+dialog .drop .tf-box i { position: absolute; width: 13px; height: 13px; margin: -6.5px; border-radius: 3px; background: #f3ead8; border: 1.5px solid #2a1240; }
+dialog .drop .tf-box i[data-h="nw"] { left: 0; top: 0; cursor: nwse-resize; } dialog .drop .tf-box i[data-h="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+dialog .drop .tf-box i[data-h="ne"] { left: 100%; top: 0; cursor: nesw-resize; } dialog .drop .tf-box i[data-h="sw"] { left: 0; top: 100%; cursor: nesw-resize; }
+dialog .drop.transforming .drop-clear { display: none; }
 /* no close button on the tarot card: click outside it or press Esc */
 body[data-view="tarot"] #wishView .frame > .view-x { display: none; }

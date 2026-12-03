@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Grenze+Gotisch:wght@500;700&family=IM+Fell+English:ital@0;1&family=Mountains+of+Christmas:wght@400;700&family=Mystery+Quest&family=Princess+Sofia&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=46">
-  <link rel="stylesheet" href="css/deal.css?v=46">
+  <link rel="stylesheet" href="css/style.css?v=47">
+  <link rel="stylesheet" href="css/deal.css?v=47">
 </head>
 <body>
   <!-- colours shared by every sticker icon -->
@@ -85,12 +85,10 @@
           <span class="drop-hint" id="dropHint">drop, paste or <u>choose</u> an image<br><small>cut-out PNGs look magical</small></span>
           <input type="file" id="wishFile" accept="image/*" hidden>
           <button type="button" class="drop-clear" id="dropClear" hidden aria-label="remove image">✕</button>
-        </div>
-        <div class="crop-row" id="cropRow" hidden>
-          <label class="crop-zoom">zoom<input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1" aria-label="zoom the photo"></label>
-          <span class="crop-tip">drag the photo to move it</span>
-          <button type="button" class="crop-btn" id="cropReset">reset</button>
-          <button type="button" class="crop-btn" id="dropSwap">change image</button>
+          <div class="tf" id="dropTf" hidden aria-hidden="true">
+            <img id="dropGhost" alt="">
+            <span class="tf-box"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></span>
+          </div>
         </div>
         </div>
         <div class="fields">
@@ -197,9 +195,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <canvas id="trail" aria-hidden="true"></canvas>
 
-  <script src="js/icons.js?v=46"></script>
+  <script src="js/icons.js?v=47"></script>
   <script src="js/store.js"></script>
-  <script src="js/app.js?v=46"></script>
+  <script src="js/app.js?v=47"></script>
   <script src="js/cursor.js"></script>
 </body>
 </html>

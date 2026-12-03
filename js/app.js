@@ -473,7 +473,7 @@
 
   // where a photo sits in its frame: --px/--py is the point it is centred on (percent), --z how far it is zoomed
   const num = (v, d) => (Number.isFinite(+v) ? +v : d);
-  const cleanCrop = (c) => c && typeof c === 'object' ? { x: clamp(num(c.x, 50), 0, 100), y: clamp(num(c.y, 50), 0, 100), z: clamp(num(c.z, 1), 1, 3) } : null;
+  const cleanCrop = (c) => c && typeof c === 'object' ? { x: clamp(num(c.x, 50), 0, 100), y: clamp(num(c.y, 50), 0, 100), z: clamp(num(c.z, 1), 1, 4) } : null;
   const cropStyle = (c) => c ? `--px:${c.x.toFixed(1)}%;--py:${c.y.toFixed(1)}%;--z:${c.z.toFixed(2)}` : '';
   // the baroque frame with the photo behind its glass
   function portraitHTML(x) {
@@ -676,12 +676,13 @@
     if (ok) img.src = safeImg(src);
     else img.removeAttribute('src');
     $('#drop').classList.toggle('has-img', ok);
-    $('#cropRow').hidden = !ok;
+    $('#drop').title = ok ? 'double-click the photo to move or resize it' : '';
+    endTf();
     paintCrop();
   }
   function paintCrop() {
     $('#dropPreview').setAttribute('style', cropStyle(crop));
-    $('#cropZoom').value = crop.z;
+    if (!$('#dropTf').hidden) placeTf();
   }
   const newCrop = () => { crop = { x: 50, y: 50, z: 1 }; };
 
@@ -725,41 +726,76 @@
     if (e.target.closest('#dropClear') || drop.classList.contains('has-img')) return; // with a photo in, a click is for positioning
     $('#wishFile').click();
   });
-  // drag the photo to move it inside the frame; the wheel or the slider zooms
-  let drag = null;
-  drop.addEventListener('pointerdown', (e) => {
-    if (!drop.classList.contains('has-img') || e.target.closest('#dropClear')) return;
-    e.preventDefault();
-    drop.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, cx: crop.x, cy: crop.y };
-    drop.classList.add('dragging');
+  /* transform, like Canva: double-click the photo, then drag it to move and drag a corner to resize.
+     The photo fills the oval (object-fit: cover), shifted by crop.x/y and zoomed by crop.z; in pixels of the oval
+     that puts its left edge at x * (ovalWidth - photoWidth), which is what the box below follows. */
+  const tf = $('#dropTf'), ghost = $('#dropGhost'), box = $('.tf-box', tf), prev = $('#dropPreview');
+  function geom() {
+    const hw = prev.offsetWidth, hh = prev.offsetHeight, iw = prev.naturalWidth, ih = prev.naturalHeight;
+    if (!hw || !iw) return null;
+    const c = Math.max(hw / iw, hh / ih), W = iw * c * crop.z, H = ih * c * crop.z;
+    return { hw, hh, W, H, L: crop.x / 100 * (hw - W), T: crop.y / 100 * (hh - H), ox: prev.offsetLeft, oy: prev.offsetTop };
+  }
+  function placeTf() {
+    const g = geom();
+    if (!g) return;
+    for (const el of [ghost, box]) Object.assign(el.style, { left: `${g.ox + g.L}px`, top: `${g.oy + g.T}px`, width: `${g.W}px`, height: `${g.H}px` });
+  }
+  // the offset that puts the photo's left (top) edge at L inside an oval of width hw, for a photo of width W
+  const toPct = (L, hw, W) => (W - hw > 0.5 ? clamp(L / (hw - W), 0, 1) * 100 : 50);
+  function startTf() {
+    if (!drop.classList.contains('has-img') || !prev.naturalWidth) return;
+    ghost.src = prev.currentSrc || prev.src;
+    tf.hidden = false;
+    drop.classList.add('transforming');
+    placeTf();
+  }
+  function endTf() { tf.hidden = true; drop.classList.remove('transforming'); }
+  drop.addEventListener('dblclick', (e) => { if (!e.target.closest('#dropClear')) { e.preventDefault(); startTf(); } });
+  let act = null;
+  box.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    box.setPointerCapture(e.pointerId);
+    const g = geom(), r = drop.getBoundingClientRect();
+    const cx = r.left + g.ox + g.L + g.W / 2, cy = r.top + g.oy + g.T + g.H / 2;
+    act = { h: e.target.dataset.h, x: e.clientX, y: e.clientY, g, z: crop.z, cx, cy, d: Math.hypot(e.clientX - cx, e.clientY - cy) || 1 };
   });
-  drop.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const r = $('#dropPreview').getBoundingClientRect();
-    // moving the photo right shows more of its left side; zoomed in, the same drag covers less of the photo
-    const k = 100 / Math.max(1, crop.z * 0.9);
-    crop.x = clamp(drag.cx - (e.clientX - drag.x) / r.width * k, 0, 100);
-    crop.y = clamp(drag.cy - (e.clientY - drag.y) / r.height * k, 0, 100);
+  box.addEventListener('pointermove', (e) => {
+    if (!act) return;
+    const { g } = act;
+    if (!act.h) { // move: the photo follows the pointer
+      crop.x = toPct(clamp(g.L + e.clientX - act.x, g.hw - g.W, 0), g.hw, g.W);
+      crop.y = toPct(clamp(g.T + e.clientY - act.y, g.hh - g.H, 0), g.hh, g.H);
+    } else { // a corner: resize about the photo's centre, never smaller than the oval
+      crop.z = clamp(act.z * Math.hypot(e.clientX - act.cx, e.clientY - act.cy) / act.d, 1, 4);
+      const W = g.W / act.z * crop.z, H = g.H / act.z * crop.z;
+      crop.x = toPct(clamp(g.L + g.W / 2 - W / 2, g.hw - W, 0), g.hw, W);
+      crop.y = toPct(clamp(g.T + g.H / 2 - H / 2, g.hh - H, 0), g.hh, H);
+    }
     paintCrop();
   });
-  const endDrag = () => { drag = null; drop.classList.remove('dragging'); };
-  drop.addEventListener('pointerup', endDrag);
-  drop.addEventListener('pointercancel', endDrag);
+  const endAct = () => { act = null; };
+  box.addEventListener('pointerup', endAct);
+  box.addEventListener('pointercancel', endAct);
+  // finish: click anywhere else, or Enter / Escape
+  document.addEventListener('pointerdown', (e) => { if (!tf.hidden && !e.target.closest('.tf-box')) endTf(); }, true);
   drop.addEventListener('wheel', (e) => {
-    if (!drop.classList.contains('has-img')) return;
+    if (tf.hidden) return;
     e.preventDefault();
-    crop.z = clamp(crop.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08), 1, 3);
+    const g = geom(), z0 = crop.z;
+    crop.z = clamp(crop.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08), 1, 4);
+    const W = g.W / z0 * crop.z, H = g.H / z0 * crop.z;
+    crop.x = toPct(clamp(g.L + g.W / 2 - W / 2, g.hw - W, 0), g.hw, W);
+    crop.y = toPct(clamp(g.T + g.H / 2 - H / 2, g.hh - H, 0), g.hh, H);
     paintCrop();
   }, { passive: false });
-  $('#cropZoom').addEventListener('input', (e) => { crop.z = clamp(+e.target.value, 1, 3); paintCrop(); });
-  $('#cropReset').addEventListener('click', () => { newCrop(); paintCrop(); });
-  $('#dropSwap').addEventListener('click', () => $('#wishFile').click());
   drop.addEventListener('keydown', (e) => {
-    if (!drop.classList.contains('has-img')) return;
-    const step = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key];
-    if (step) { e.preventDefault(); crop.x = clamp(crop.x + step[0], 0, 100); crop.y = clamp(crop.y + step[1], 0, 100); paintCrop(); }
+    if (tf.hidden) return;
+    if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endTf(); return; }
+    const step = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+    if (step) { e.preventDefault(); crop.x = clamp(crop.x - step[0], 0, 100); crop.y = clamp(crop.y - step[1], 0, 100); paintCrop(); }
   });
+  wd.addEventListener('close', endTf);
   drop.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !drop.classList.contains('has-img')) { e.preventDefault(); $('#wishFile').click(); } });
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
