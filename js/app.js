@@ -463,7 +463,7 @@
     const [hl, ht, hr, hb] = fr.hole;
     const img = safeImg(x.img);
     return `<div class="hang" style="--ar:${fr.w}/${fr.h};--hl:${hl};--ht:${ht};--hr:${hr};--hb:${hb}">
-        <div class="pic ${fr.shape}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" style="${cropStyle(x.crop)}">` : '<span class="nopic">☾</span>'}<span class="glass" aria-hidden="true"><i>${GLINT}</i><i>${GLINT}</i></span></div>
+        <div class="pic ${fr.shape}">${img ? `<img src="${esc(img)}" alt="" decoding="async" style="${cropStyle(x.crop)}">` : '<span class="nopic">☾</span>'}<span class="glass" aria-hidden="true"><i>${GLINT}</i><i>${GLINT}</i></span></div>
         <img class="frame-img" src="assets/bg/${fr.src}.webp" alt="" draggable="false">
       </div>`;
   }
@@ -1035,6 +1035,17 @@
     applyAccess();
     paintSky();
     renderDesktop();
+    warmPhotos();
+  }
+  // start fetching every wish photo right away, quietly, so they are already here when a window opens
+  const warmed = [];
+  function warmPhotos() {
+    const go = () => state.wishes.forEach((w) => {
+      const src = safeImg(w.img);
+      if (!src || src.startsWith('data:')) return;
+      const im = new Image(); im.decoding = 'async'; im.src = src; warmed.push(im);
+    });
+    (window.requestIdleCallback || setTimeout)(go, 200);
   }
 
   // the first time the shared wishlist is unlocked, carry over the layout (lists, icons,

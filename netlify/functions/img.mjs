@@ -20,6 +20,8 @@ export default async (req) => {
       headers: {
         'content-type': TYPES.includes(hit.metadata?.type) ? hit.metadata.type : 'application/octet-stream',
         'cache-control': 'public, max-age=31536000, immutable',
+        // let Netlify's CDN keep it too (the key is the content, so it never goes stale): repeat loads skip this function
+        'netlify-cdn-cache-control': 'public, durable, max-age=31536000, immutable',
         'x-content-type-options': 'nosniff',
       },
     });
