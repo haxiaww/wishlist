@@ -604,10 +604,12 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let fall = $('.view-fall', vd);
     if (!fall) { fall = document.createElement('div'); fall.className = 'view-fall'; fall.setAttribute('aria-hidden', 'true'); vd.append(fall); }
-    fall.innerHTML = Array.from({ length: 9 }, (_, i) => {
-      const x = 3 + Math.random() * 94, s = 40 + Math.random() * (i % 3 ? 40 : 75);
+    // spread across the whole width: one star per band, jittered, so no stretch of sky is left empty
+    const n = Math.max(12, Math.min(26, Math.round(innerWidth / 80)));
+    fall.innerHTML = Array.from({ length: n }, (_, i) => {
+      const x = (i + 0.15 + Math.random() * 0.7) / n * 100, s = 34 + Math.random() * (i % 3 ? 36 : 66);
       const fy = 60 + Math.random() * 50, sx = (Math.random() - 0.5) * 160, rot = (Math.random() - 0.5) * 120;
-      const d = 5.5 + Math.random() * 3.5, w = Math.random() * 2, wob = 2 + Math.random() * 1.8;
+      const d = 5.5 + Math.random() * 3.5, w = Math.random() * 2.6, wob = 2 + Math.random() * 1.8;
       return `<i style="left:${x.toFixed(1)}%;width:${s.toFixed(0)}px;--fy:${fy.toFixed(0)}vh;--sx:${sx.toFixed(0)}px;--rot:${rot.toFixed(0)}deg;--d:${d.toFixed(2)}s;--w:${w.toFixed(2)}s;--wob:${wob.toFixed(2)}s">${starImg(i)}</i>`;
     }).join('');
     clearTimeout(fallTimer);
