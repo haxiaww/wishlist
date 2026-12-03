@@ -516,7 +516,7 @@
     $('[data-act="grant"]', vd).textContent = x.granted ? '↺ back on the wishlist' : '✧ it came true';
     $('.view-tools', vd).hidden = !canEdit();
     vd.classList.toggle('granted', !!x.granted);
-    if (!vd.open) vd.showModal();
+    if (!vd.open) { vd.showModal(); starfall(); }
   }
   vd.addEventListener('click', (e) => {
     if (e.target === vd) return vd.close(); // click outside the card
@@ -544,6 +544,24 @@
         : '<path d="M12 1.5l1.2 9.3 9.3 1.2-9.3 1.2-1.2 9.3-1.2-9.3-9.3-1.2 9.3-1.2z" fill="currentColor"/>';
       return `<svg viewBox="0 0 24 24" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${s.toFixed(0)}px;--r:${rot}deg;--d:${d}s;--w:${w}s">${shape}</svg>`;
     }).join('');
+  }
+
+  // brass eight-point stars drifting down while the card settles (as in a tarot spread)
+  const BRASS = '<svg viewBox="0 0 24 24"><polygon points="12.0,0.5 13.4,8.7 20.1,3.9 15.3,10.6 23.5,12.0 15.3,13.4 20.1,20.1 13.4,15.3 12.0,23.5 10.6,15.3 3.9,20.1 8.7,13.4 0.5,12.0 8.7,10.6 3.9,3.9 10.6,8.7" fill="#d9c592" stroke="#7d6538" stroke-width=".5"/>' +
+    '<polygon points="12,.5 13.4,10.6 12,12 10.6,10.6 12,.5 M12,12" fill="#f3e8c6" opacity=".55"/><circle cx="12" cy="12" r="1.5" fill="#fbf4de" stroke="#8c7445" stroke-width=".4"/></svg>';
+  let fallTimer = 0;
+  function starfall() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let fall = $('.view-fall', vd);
+    if (!fall) { fall = document.createElement('div'); fall.className = 'view-fall'; fall.setAttribute('aria-hidden', 'true'); vd.append(fall); }
+    fall.innerHTML = Array.from({ length: 14 }, (_, i) => {
+      const x = 8 + Math.random() * 84, s = 10 + Math.random() * (i % 4 ? 12 : 22);
+      const fy = 45 + Math.random() * 50, sx = (Math.random() - 0.5) * 120, rot = (Math.random() - 0.5) * 220;
+      const d = 4.2 + Math.random() * 3, w = Math.random() * 1.4;
+      return `<i style="left:${x.toFixed(1)}%;width:${s.toFixed(0)}px;--fy:${fy.toFixed(0)}vh;--sx:${sx.toFixed(0)}px;--rot:${rot.toFixed(0)}deg;--d:${d.toFixed(2)}s;--w:${w.toFixed(2)}s">${BRASS}</i>`;
+    }).join('');
+    clearTimeout(fallTimer);
+    fallTimer = setTimeout(() => { fall.innerHTML = ''; }, 9000);
   }
 
   async function wishAct(wish, act) {

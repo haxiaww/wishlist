@@ -1120,3 +1120,34 @@ body[data-view="tarot"] dialog .frame.view h2, body[data-view="tarot"] #viewTitl
 body[data-view="tarot"] .view-art { border-radius: 50% 50% 6px 6px / 24% 24% 6px 6px; }
 body[data-view="tarot"] .frame > .view-x { display: block; top: 0; bottom: auto; right: -44px; margin: 0; background: rgba(18, 7, 27, .7); }
 @media (max-width: 640px) { body[data-view="tarot"] .frame > .view-x { right: 6px; top: -40px; } }
+
+/* ---------- opening a wish: the card is dealt, drifting down into place, while brass stars fall past ---------- */
+#wishView[open] { animation: none; }
+#wishView[open] .frame { animation: dealcard 1.4s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes dealcard {
+  0% { opacity: 0; transform: translateY(-110px) rotate(-6deg) scale(.97); }
+  35% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+#wishView[open] .view-actions, #wishView[open] .frame > .view-x { animation: settle .7s ease .95s both; }
+@keyframes settle { from { opacity: 0; transform: translateY(-6px); } }
+#wishView[open]::backdrop { animation: dim .9s ease both; }
+@keyframes dim { from { opacity: 0; } }
+.view-fall { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+.view-fall i { position: absolute; top: -40px; opacity: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)) drop-shadow(0 0 6px rgba(240, 220, 160, .25));
+  animation: starfall var(--d) cubic-bezier(.3, .55, .35, 1) var(--w) both; }
+.view-fall svg { display: block; width: 100%; height: auto; }
+@keyframes starfall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  12% { opacity: 1; }
+  75% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--sx), var(--fy)) rotate(var(--rot)); }
+}
+/* the card's corner stars become brass to match */
+body[data-view="tarot"] #wishView .frame::before {
+  inset: -4px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6));
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12.0,0.5%2013.4,8.7%2020.1,3.9%2015.3,10.6%2023.5,12.0%2015.3,13.4%2020.1,20.1%2013.4,15.3%2012.0,23.5%2010.6,15.3%203.9,20.1%208.7,13.4%200.5,12.0%208.7,10.6%203.9,3.9%2010.6,8.7' fill='%23d9c592' stroke='%237d6538' stroke-width='.5'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%23fbf4de'/%3E%3C/svg%3E") left top / 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12.0,0.5%2013.4,8.7%2020.1,3.9%2015.3,10.6%2023.5,12.0%2015.3,13.4%2020.1,20.1%2013.4,15.3%2012.0,23.5%2010.6,15.3%203.9,20.1%208.7,13.4%200.5,12.0%208.7,10.6%203.9,3.9%2010.6,8.7' fill='%23d9c592' stroke='%237d6538' stroke-width='.5'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%23fbf4de'/%3E%3C/svg%3E") right top / 22px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12.0,0.5%2013.4,8.7%2020.1,3.9%2015.3,10.6%2023.5,12.0%2015.3,13.4%2020.1,20.1%2013.4,15.3%2012.0,23.5%2010.6,15.3%203.9,20.1%208.7,13.4%200.5,12.0%208.7,10.6%203.9,3.9%2010.6,8.7' fill='%23d9c592' stroke='%237d6538' stroke-width='.5'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%23fbf4de'/%3E%3C/svg%3E") left bottom / 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12.0,0.5%2013.4,8.7%2020.1,3.9%2015.3,10.6%2023.5,12.0%2015.3,13.4%2020.1,20.1%2013.4,15.3%2012.0,23.5%2010.6,15.3%203.9,20.1%208.7,13.4%200.5,12.0%208.7,10.6%203.9,3.9%2010.6,8.7' fill='%23d9c592' stroke='%237d6538' stroke-width='.5'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%23fbf4de'/%3E%3C/svg%3E") right bottom / 22px no-repeat;
+}
+@media (prefers-reduced-motion: reduce) { #wishView[open] .frame, #wishView[open] .view-actions, #wishView[open] .frame > .view-x { animation: none; } }
