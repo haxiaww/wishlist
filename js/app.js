@@ -850,7 +850,7 @@
       'clockhands', 'butterfly-pale', 'star-north', 'star-compass', 'star-damask'],
     flutter: ['none', 'lace', 'plum', 'blue'],
     hem: ['hang', 'trim', 'petticoat', 'both', 'none'], // lace on the velvet pop-ups
-    view: ['spread', 'mirror', 'y2k', 'tarot', 'velvet'], // an opened wish
+    view: ['tarot', 'spread', 'mirror', 'y2k', 'velvet'], // an opened wish
   };
   const params = new URLSearchParams(location.search);
   Object.entries(LOOK).forEach(([key, opts]) => {
