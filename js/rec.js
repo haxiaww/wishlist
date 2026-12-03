@@ -1,6 +1,6 @@
 /* Recording mode: screen recorders often redraw the mouse themselves and lose the site's custom cursors,
    so here the page hides the system cursor and draws the ink arrow / bone hand itself, as part of the picture.
-   Toggle with Alt+R (remembered in this browser), or force it with ?rec=1 / ?rec=0.
+   Toggle by typing rec, or Alt+R (remembered in this browser), or force it with ?rec=1 / ?rec=0.
    The cursor lives in the top layer (a manual popover), so it stays above open pop-ups too. */
 (() => {
   'use strict';
@@ -80,11 +80,20 @@
   document.documentElement.addEventListener('pointerleave', () => { cur.dataset.off = ''; });
   addEventListener('blur', () => { cur.dataset.off = ''; });
 
-  addEventListener('keydown', (e) => {
-    if (!e.altKey || e.ctrlKey || e.metaKey || e.code !== 'KeyR') return;
-    e.preventDefault();
+  const flip = () => {
     set(!on);
     remember(on);
-    toast(on ? 'recording cursor on ☾  (Alt+R to turn off)' : 'recording cursor off');
+    toast(on ? 'recording cursor on ☾  (type rec again to turn off)' : 'recording cursor off');
+  };
+  // Alt+R, or typing r-e-c anywhere outside a text box (Alt+R is often taken by other apps, e.g. the NVIDIA overlay)
+  let typed = '';
+  addEventListener('keydown', (e) => {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyR') { e.preventDefault(); flip(); return; }
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    const ch = { KeyR: 'r', KeyE: 'e', KeyC: 'c' }[e.code];
+    typed = ch ? (typed + ch).slice(-3) : '';
+    if (typed === 'rec') { typed = ''; flip(); }
   }, true);
 })();
