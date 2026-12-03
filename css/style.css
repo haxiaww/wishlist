@@ -574,7 +574,6 @@ dialog .dialog-actions {
 }
 
 /* cards: the framed portrait glows, the plaque warms like candlelight */
-.hang { transition: filter .45s; }
 .card:hover .hang { filter: drop-shadow(0 0 16px rgba(201, 167, 232, .35)) drop-shadow(0 12px 14px rgba(0, 0, 0, .6)); }
 .plaque { transition: box-shadow .6s; }
 .card:hover .plaque { box-shadow: 0 0 0 1px rgba(201, 167, 232, .22), 0 0 26px rgba(122, 79, 163, .45), 0 8px 18px rgba(0, 0, 0, .45); }
@@ -600,25 +599,40 @@ dialog .dialog-actions {
   0%, 100% { background-position: 50% 0, 50% 50%, 30% 100%, 72% 104%; }
   50% { background-position: 50% 0, 50% 50%, 38% 82%, 64% 86%; }
 }
-/* old convex glass: it catches the light the instant you hover, in step with the frame lifting.
-   a glare follows the pointer, a curved reflection rests on the upper-left of the dome,
-   a faint rim of light circles the edge */
+/* a framed wish under a lamp: on hover the frame turns a few degrees toward the pointer and the light
+   drifts slowly across the old glass and over the carved frame, like tilting a real frame in candlelight */
+@property --mx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --my { syntax: "<number>"; inherits: true; initial-value: 0; }
+.hang {
+  --mx: 0; --my: 0;
+  transform: perspective(900px) rotateY(calc(var(--mx) * 5deg)) rotateX(calc(var(--my) * -4deg));
+  transition: --mx 1.6s cubic-bezier(.22, .61, .36, 1), --my 1.6s cubic-bezier(.22, .61, .36, 1), filter .45s;
+}
+/* the lamp's glow on the glass: wide and soft, it slides opposite to the tilt */
 .pic::after {
-  z-index: 2; opacity: 0; mix-blend-mode: screen;
+  z-index: 2; opacity: 0; mix-blend-mode: screen; transition: opacity 1.1s ease;
   background:
-    radial-gradient(circle at var(--gx, 34%) var(--gy, 28%), rgba(255, 248, 255, .34), rgba(226, 210, 250, .1) 16%, transparent 36%),
-    radial-gradient(closest-side, transparent 88%, rgba(226, 210, 250, .2) 95%, transparent 100%),
-    linear-gradient(180deg, rgba(233, 220, 250, .1), transparent 40%);
-  transition: opacity .2s ease, background-position .2s;
+    radial-gradient(60% 46% at calc(38% - var(--mx) * 26%) calc(30% - var(--my) * 22%), rgba(250, 242, 255, .26), rgba(226, 210, 250, .08) 55%, transparent 80%),
+    radial-gradient(closest-side, transparent 86%, rgba(226, 210, 250, .14) 95%, transparent 100%);
 }
 .card:hover .pic::after, .view-art .pic::after { opacity: 1; }
+/* the curve of the glass catching the lamp, upper-left */
 .pic .glass::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
-  background: radial-gradient(ellipse 74% 82% at 60% 62%, transparent 72%, rgba(250, 244, 255, .4) 76%, transparent 81%);
+  background: radial-gradient(ellipse 74% 82% at calc(60% + var(--mx) * 6%) calc(62% + var(--my) * 6%), transparent 72%, rgba(250, 244, 255, .3) 76%, transparent 81%);
   -webkit-mask: linear-gradient(140deg, #000 14%, transparent 44%); mask: linear-gradient(140deg, #000 14%, transparent 44%);
-  transform: translate(6px, 6px); transition: opacity .2s ease, transform .45s cubic-bezier(.2, .7, .3, 1);
+  transition: opacity 1.1s ease;
 }
-.card:hover .pic .glass::before, .view-art .pic .glass::before { opacity: 1; transform: none; }
+.card:hover .pic .glass::before, .view-art .pic .glass::before { opacity: 1; }
+/* light running along the carving of the frame itself (masked to the frame's own shape) */
+.hang::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(118deg, transparent 32%, rgba(240, 225, 255, .28) 48%, rgba(255, 250, 255, .4) 50%, rgba(240, 225, 255, .28) 52%, transparent 68%)
+    calc(50% - var(--mx) * 45%) calc(50% - var(--my) * 20%) / 260% 260% no-repeat;
+  -webkit-mask: url("../assets/bg/frame-baroque.webp") center / 100% 100% no-repeat; mask: url("../assets/bg/frame-baroque.webp") center / 100% 100% no-repeat;
+  transition: opacity 1.1s ease;
+}
+.card:hover .hang::after, .view-art .hang::after { opacity: 1; }
 /* two black glints flashing on the glass */
 .pic .glass { z-index: 3; }
 .pic .glass i { position: absolute; width: 26px; height: 26px; margin: -13px; opacity: 0; }

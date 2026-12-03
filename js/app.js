@@ -467,13 +467,17 @@
     if (card) openWishView(card.dataset.id);
   }
 
-  // the moonlit glare on the glass follows the pointer
+  // tilting a framed wish under a lamp: the pointer gently turns the frame, and the light on the glass
+  // and the carved frame slides the other way, slowly (the easing lives in CSS)
+  let tilted = null;
   document.addEventListener('pointermove', (e) => {
-    const pic = e.target.closest?.('.hang')?.querySelector('.pic');
-    if (!pic) return;
-    const r = pic.getBoundingClientRect();
-    pic.style.setProperty('--gx', `${(((e.clientX - r.left) / r.width) * 70 + 5).toFixed(1)}%`);
-    pic.style.setProperty('--gy', `${(((e.clientY - r.top) / r.height) * 60 + 8).toFixed(1)}%`);
+    const hang = e.target.closest?.('.card .hang, .view-art .hang');
+    if (tilted && tilted !== hang) { tilted.style.setProperty('--mx', 0); tilted.style.setProperty('--my', 0); }
+    tilted = hang;
+    if (!hang) return;
+    const r = hang.getBoundingClientRect();
+    hang.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+    hang.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
   }, { passive: true });
 
   /* ---------- a wish, opened ---------- */
