@@ -20,7 +20,7 @@
   --f-body: "IM Fell English", Georgia, serif;
 
   --cur: url("../assets/cursors/wand.svg") 3 2, auto;
-  --cur-hover: -webkit-image-set(url("../assets/cursors/claw.png") 1x, url("../assets/cursors/claw@2x.png") 2x) 13 48, url("../assets/cursors/claw.png") 13 48, pointer;
+  --cur-hover: url("../assets/cursors/wand-glow.svg") 7 2, pointer;
   --bar: 0px; /* no top menu bar */
 }
 
