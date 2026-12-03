@@ -453,13 +453,17 @@
 
   const wantHTML = (x) => `<span class="want" title="want: ${x.want}/5">${'☾'.repeat(x.want)}<i>${'☾'.repeat(5 - x.want)}</i></span>`;
 
+  // where a photo sits in its frame: --px/--py is the point it is centred on (percent), --z how far it is zoomed
+  const num = (v, d) => (Number.isFinite(+v) ? +v : d);
+  const cleanCrop = (c) => c && typeof c === 'object' ? { x: clamp(num(c.x, 50), 0, 100), y: clamp(num(c.y, 50), 0, 100), z: clamp(num(c.z, 1), 1, 3) } : null;
+  const cropStyle = (c) => c ? `--px:${c.x.toFixed(1)}%;--py:${c.y.toFixed(1)}%;--z:${c.z.toFixed(2)}` : '';
   // the baroque frame with the photo behind its glass
   function portraitHTML(x) {
     const fr = FRAMES.find((f) => f.src === 'frame-baroque'); // one frame for every wish
     const [hl, ht, hr, hb] = fr.hole;
     const img = safeImg(x.img);
     return `<div class="hang" style="--ar:${fr.w}/${fr.h};--hl:${hl};--ht:${ht};--hr:${hr};--hb:${hb}">
-        <div class="pic ${fr.shape}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="nopic">☾</span>'}<span class="glass" aria-hidden="true"><i>${GLINT}</i><i>${GLINT}</i></span></div>
+        <div class="pic ${fr.shape}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" style="${cropStyle(x.crop)}">` : '<span class="nopic">☾</span>'}<span class="glass" aria-hidden="true"><i>${GLINT}</i><i>${GLINT}</i></span></div>
         <img class="frame-img" src="assets/bg/${fr.src}.webp" alt="" draggable="false">
       </div>`;
   }
@@ -537,7 +541,10 @@
     let el = $('.view-summon', vd);
     if (!el) { el = document.createElement('div'); el.className = 'view-summon'; el.setAttribute('aria-hidden', 'true'); vd.append(el); }
     const bg = getComputedStyle($('.view-back', vd)).backgroundImage.replace(/"/g, "'");
-    el.innerHTML = `<i class="s-card l" style="background-image:${bg}"></i><i class="s-card r" style="background-image:${bg}"></i>`;
+    const tw = '<svg viewBox="-12 -12 24 24"><path d="M0-12C1-3 3-1 12 0C3 1 1 3 0 12C-1 3-3 1-12 0C-3-1-1-3 0-12Z" fill="#fff6dc"/></svg>';
+    el.innerHTML = `<i class="s-card l" style="background-image:${bg}"></i><i class="s-card r" style="background-image:${bg}"></i>` +
+      [[-34, 8, 0], [118, 18, .1], [-20, 70, .22], [126, 62, .05], [50, -8, .16], [8, 96, .3], [92, 100, .12]]
+        .map(([x, y, d]) => `<i class="s-tw" style="left:${x}%;top:${y}%;animation-delay:${d}s">${tw}</i>`).join('');
   }
   vd.addEventListener('close', () => vd.classList.remove('dealt'));
   vd.addEventListener('click', (e) => {
@@ -618,6 +625,7 @@
   const wf = $('#wishForm');
   let editingWish = null;
   let pendingImg = null;
+  let crop = { x: 50, y: 50, z: 1 };
   let want = 3;
 
   const moonsRow = $('#moons');
@@ -647,12 +655,21 @@
     $('#dropClear').hidden = !ok;
     if (ok) img.src = safeImg(src);
     else img.removeAttribute('src');
+    $('#drop').classList.toggle('has-img', ok);
+    $('#cropRow').hidden = !ok;
+    paintCrop();
   }
+  function paintCrop() {
+    $('#dropPreview').setAttribute('style', cropStyle(crop));
+    $('#cropZoom').value = crop.z;
+  }
+  const newCrop = () => { crop = { x: 50, y: 50, z: 1 }; };
 
   async function takeWishFile(file) {
     try {
-      pendingImg = await readImage(file, 900);
+      pendingImg = await readImage(file, 1400);
       wf.imgUrl.value = '';
+      newCrop();
       showPreview(pendingImg);
     } catch (err) {
       toast(err.message);
@@ -664,6 +681,7 @@
     if (!state.lists.length) { toast('make a wishlist first ☾'); openListDialog(); return; }
     editingWish = wish || null;
     pendingImg = wish?.img || null;
+    crop = wish?.crop ? { ...wish.crop } : { x: 50, y: 50, z: 1 };
     wf.reset();
     wf.listId.innerHTML = state.lists.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
     wf.listId.value = wish?.listId || (getList(listId) ? listId : state.lists[0].id);
@@ -683,8 +701,46 @@
   }
 
   const drop = $('#drop');
-  drop.addEventListener('click', (e) => { if (!e.target.closest('#dropClear')) $('#wishFile').click(); });
-  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#wishFile').click(); } });
+  drop.addEventListener('click', (e) => {
+    if (e.target.closest('#dropClear') || drop.classList.contains('has-img')) return; // with a photo in, a click is for positioning
+    $('#wishFile').click();
+  });
+  // drag the photo to move it inside the frame; the wheel or the slider zooms
+  let drag = null;
+  drop.addEventListener('pointerdown', (e) => {
+    if (!drop.classList.contains('has-img') || e.target.closest('#dropClear')) return;
+    e.preventDefault();
+    drop.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, cx: crop.x, cy: crop.y };
+    drop.classList.add('dragging');
+  });
+  drop.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const r = $('#dropPreview').getBoundingClientRect();
+    // moving the photo right shows more of its left side; zoomed in, the same drag covers less of the photo
+    const k = 100 / Math.max(1, crop.z * 0.9);
+    crop.x = clamp(drag.cx - (e.clientX - drag.x) / r.width * k, 0, 100);
+    crop.y = clamp(drag.cy - (e.clientY - drag.y) / r.height * k, 0, 100);
+    paintCrop();
+  });
+  const endDrag = () => { drag = null; drop.classList.remove('dragging'); };
+  drop.addEventListener('pointerup', endDrag);
+  drop.addEventListener('pointercancel', endDrag);
+  drop.addEventListener('wheel', (e) => {
+    if (!drop.classList.contains('has-img')) return;
+    e.preventDefault();
+    crop.z = clamp(crop.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08), 1, 3);
+    paintCrop();
+  }, { passive: false });
+  $('#cropZoom').addEventListener('input', (e) => { crop.z = clamp(+e.target.value, 1, 3); paintCrop(); });
+  $('#cropReset').addEventListener('click', () => { newCrop(); paintCrop(); });
+  $('#dropSwap').addEventListener('click', () => $('#wishFile').click());
+  drop.addEventListener('keydown', (e) => {
+    if (!drop.classList.contains('has-img')) return;
+    const step = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key];
+    if (step) { e.preventDefault(); crop.x = clamp(crop.x + step[0], 0, 100); crop.y = clamp(crop.y + step[1], 0, 100); paintCrop(); }
+  });
+  drop.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !drop.classList.contains('has-img')) { e.preventDefault(); $('#wishFile').click(); } });
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => {
@@ -694,9 +750,10 @@
     if (file) takeWishFile(file);
   });
   $('#wishFile').addEventListener('change', (e) => { if (e.target.files[0]) takeWishFile(e.target.files[0]); e.target.value = ''; });
-  $('#dropClear').addEventListener('click', () => { pendingImg = null; wf.imgUrl.value = ''; showPreview(null); });
+  $('#dropClear').addEventListener('click', () => { pendingImg = null; wf.imgUrl.value = ''; newCrop(); showPreview(null); });
   wf.imgUrl.addEventListener('input', () => {
     pendingImg = wf.imgUrl.value.trim() || null;
+    newCrop();
     showPreview(pendingImg);
   });
   document.addEventListener('paste', (e) => {
@@ -717,6 +774,7 @@
       listId: wf.listId.value,
       want,
       img: pendingImg ? safeImg(pendingImg) || null : null,
+      crop: pendingImg && (crop.z !== 1 || crop.x !== 50 || crop.y !== 50) ? { ...crop } : null,
     };
     if (editingWish) Object.assign(editingWish, data);
     else state.wishes.push({ id: uid(), created: Date.now(), granted: false, ...data });
@@ -948,7 +1006,7 @@
       wishes: (s.wishes || []).filter((w) => w && w.id).map((w) => ({
         id: String(w.id), listId: String(w.listId), title: String(w.title || 'a wish'),
         link: String(w.link || ''), price: String(w.price || ''), note: String(w.note || ''),
-        want: clamp(Math.round(+w.want || 3), 1, 5), img: w.img ? safeImg(w.img) || null : null,
+        want: clamp(Math.round(+w.want || 3), 1, 5), img: w.img ? safeImg(w.img) || null : null, crop: cleanCrop(w.crop),
         granted: !!w.granted, grantedAt: w.grantedAt || null, created: +w.created || Date.now(),
       })),
       seal: s.seal && typeof s.seal.x === 'number' ? { x: clamp(s.seal.x, 0, 1), y: clamp(s.seal.y, 0, 1) } : d.seal,
