@@ -1185,7 +1185,7 @@ body[data-view="tarot"] #wishView .frame::after {
 body[data-view="tarot"] #wishView.dealt .frame { transition: --mx 1.6s cubic-bezier(.22, .61, .36, 1), --my 1.6s cubic-bezier(.22, .61, .36, 1), filter 1s ease; }
 body[data-view="tarot"] #wishView.dealt .frame:hover { filter: drop-shadow(0 0 14px rgba(201, 167, 232, .38)) brightness(1.06); }
 /* sit the card a little lower on the page */
-body[data-view="tarot"] #wishView { translate: 0 26px; }
+/* the card sits a little low: the space above it is shared with the star garland */
 body[data-view="tarot"] #wishView.dealt .frame:hover::after { opacity: 1; }
 
 /* ---------- gold stars: no more small drawn stars on the card ---------- */
@@ -1205,9 +1205,9 @@ body[data-view="tarot"] .view-garland img { display: block; width: 100%; transfo
 #wishView { --below: 66px; }
 body[data-view="tarot"] #wishView { padding-bottom: var(--below); }
 body[data-view="tarot"] .view-back { bottom: var(--below); }
-body[data-view="tarot"][data-card="oval"] .view-back, body[data-view="tarot"][data-card="engraved"] .view-back { top: 40px; }
+body[data-view="tarot"][data-card="oval"] .view-back, body[data-view="tarot"][data-card="engraved"] .view-back { top: var(--above); }
 body[data-view="tarot"][data-card="oval"] #wishView, body[data-view="tarot"][data-card="engraved"] #wishView {
-  --below: 190px; padding-top: 40px; width: min(330px, 90vw, calc((100vh - 290px) * .67));
+  --below: 190px; --above: 92px; padding-top: var(--above); width: min(330px, 90vw, calc((100vh - 340px) * .67));
 }
 body[data-view="tarot"][data-card="oval"] .view-info, body[data-view="tarot"][data-card="engraved"] .view-info {
   position: absolute; left: -40px; right: -40px; top: calc(100% + 18px); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;

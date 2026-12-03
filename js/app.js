@@ -529,44 +529,25 @@
     if (!vd.open) { summon(); vd.showModal(); starfall(); }
   }
   // once the card has turned over it is free to tilt under the lamp
-  vd.addEventListener('animationend', (e) => { if (/^deal-.*-front$|^dealfront$/.test(e.animationName)) vd.classList.add('dealt'); });
+  vd.addEventListener('animationend', (e) => { if (e.animationName === 'deal-front') vd.classList.add('dealt'); });
 
-  /* the summoning drawn before the card arrives: a star, a circle, a spread, a portal or a moon (LOOK.deal) */
-  const S4 = '<svg viewBox="-12 -12 24 24"><path d="M0-12C1 -3 3 -1 12 0C3 1 1 3 0 12C-1 3-3 1-12 0C-3-1-1-3 0-12Z" fill="#fff6dc"/></svg>';
+  /* the card arrives in a three-card spread: two more backs are laid beside it and slip away */
   function summon() {
     let el = $('.view-summon', vd);
     if (!el) { el = document.createElement('div'); el.className = 'view-summon'; el.setAttribute('aria-hidden', 'true'); vd.append(el); }
-    const deal = document.body.dataset.deal;
-    const flash = '<i class="s-flash"></i>';
-    el.innerHTML = deal === 'star' ? `<i class="s-rays"></i>${flash}<i class="s-ring"></i>` +
-        [[-46, -30], [44, -40], [-38, 42], [50, 34]].map(([x, y]) => `<i class="s-glint" style="--gx:${x}px;--gy:${y}px">${S4}</i>`).join('') + `<i class="s-star">${S4}</i>`
-      : deal === 'circle' ? `<i class="s-beam"></i><i class="s-circle"><svg viewBox="-100 -100 200 200" fill="none" stroke="#efe2ff" stroke-linecap="round">
-          <g class="spin"><circle class="ink" pathLength="1" r="94" stroke-width="1.6"/><circle class="ink" pathLength="1" r="86" stroke-width=".8"/>
-          <circle class="ink" pathLength="1" r="56" stroke-width="1"/>
-          <path class="ink" pathLength="1" stroke-width="1.2" d="M0-86L74.5 43H-74.5ZM0 86L-74.5-43H74.5Z"/>
-          ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<circle cx="${(Math.cos(a) * 90).toFixed(1)}" cy="${(Math.sin(a) * 90).toFixed(1)}" r="${i % 3 ? 1.6 : 3}" fill="#efe2ff" stroke="none"/>`; }).join('')}
-          </g></svg></i>`
-      : deal === 'spread' ? (() => { const bg = getComputedStyle($('.view-back', vd)).backgroundImage; return `<i class="s-card l" style="background-image:${bg.replace(/"/g, "'")}"></i><i class="s-card r" style="background-image:${bg.replace(/"/g, "'")}"></i>`; })()
-      : deal === 'portal' ? flash + Array.from({ length: 30 }, (_, i) => `<i class="s-dot${i % 3 ? '' : ' lil'}" style="--a:${(i * 137.5) % 360}deg;--r:${90 + ((i * 53) % 140)}px;animation-delay:${(-(i % 5) * 0.03).toFixed(2)}s"></i>`).join('')
-      : deal === 'moon' ? `${flash}<i class="s-moon"><i></i></i>`
-      : '';
+    const bg = getComputedStyle($('.view-back', vd)).backgroundImage.replace(/"/g, "'");
+    el.innerHTML = `<i class="s-card l" style="background-image:${bg}"></i><i class="s-card r" style="background-image:${bg}"></i>`;
   }
-  // on localhost: a little switcher to try each entrance
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) setTimeout(() => {
+  // on localhost: a button to replay the entrance
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) {
     const pick = document.createElement('div');
     pick.className = 'deal-pick';
-    pick.innerHTML = `card entrance <select>${LOOK.deal.map((d) => `<option${d === document.body.dataset.deal ? ' selected' : ''}>${d}</option>`).join('')}</select><button type="button">replay ↻</button>`;
+    pick.innerHTML = '<button type="button">replay entrance ↻</button>';
     document.body.append(pick);
-    const replay = () => { if (!viewing) return; const id = viewing.id; if (vd.open) vd.close(); requestAnimationFrame(() => openWishView(id)); };
-    $('select', pick).addEventListener('change', (e) => {
-      document.body.dataset.deal = e.target.value;
-      const u = new URL(location.href); u.searchParams.set('deal', e.target.value); history.replaceState(null, '', u);
-      replay();
-    });
-    $('button', pick).addEventListener('click', replay);
-    // an open card blocks the page, so the switcher rides along inside it
+    $('button', pick).addEventListener('click', () => { if (!viewing) return; const id = viewing.id; if (vd.open) vd.close(); requestAnimationFrame(() => openWishView(id)); });
+    // an open card blocks the page, so the button rides along inside it
     new MutationObserver(() => { (vd.open ? vd : document.body).append(pick); }).observe(vd, { attributes: true, attributeFilter: ['open'] });
-  }); // after LOOK below has set body[data-deal]
+  }
   vd.addEventListener('close', () => vd.classList.remove('dealt'));
   vd.addEventListener('click', (e) => {
     if (e.target === vd) return vd.close(); // click outside the card
@@ -923,7 +904,6 @@
     hem: ['none', 'hang', 'trim', 'petticoat', 'both'], // lace on the velvet pop-ups
     view: ['tarot', 'spread', 'mirror', 'y2k', 'velvet'], // an opened wish
     card: ['oval', 'moons', 'gothic', 'engraved'], // the tarot card's face
-    deal: ['star', 'circle', 'spread', 'portal', 'moon', 'spiral', 'twirl'], // how the tarot card arrives
     vine: ['classic', 'thorny', 'briar', 'crown', 'thornmoon', 'thornstar', 'rose', 'moon', 'bramble', 'ivy', 'nightshade', 'moth', 'bells', 'trailing'], // the corner vines on pop-ups and windows
   };
   const params = new URLSearchParams(location.search);
