@@ -19,8 +19,8 @@
   --f-hand: "Pretty on the Inside", "Princess Sofia", cursive;
   --f-body: "IM Fell English", Georgia, serif;
 
-  --cur: url("../assets/cursors/wand.svg?v=15") 3 2, auto;
-  --cur-hover: url("../assets/cursors/wand-glow.svg?v=15") 14 3, pointer;
+  --cur: url("../assets/cursors/wand.svg?v=38") 3 2, auto;
+  --cur-hover: url("../assets/cursors/wand-glow.svg?v=38") 14 3, pointer;
   --bar: 0px; /* no top menu bar */
 }
 
