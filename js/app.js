@@ -282,7 +282,8 @@
     for (const k of ['tl', 'tr', 'bl', 'br']) {
       const c = document.createElement('span');
       c.className = 'corner ' + k;
-      c.innerHTML = CutPaper.CORNER;
+      const vine = document.body.dataset.vine || new URLSearchParams(location.search).get('vine');
+      c.innerHTML = CutPaper.CORNERS[vine] || CutPaper.CORNER;
       el.prepend(c);
     }
   }
@@ -885,7 +886,7 @@
     hem: ['none', 'hang', 'trim', 'petticoat', 'both'], // lace on the velvet pop-ups
     view: ['tarot', 'spread', 'mirror', 'y2k', 'velvet'], // an opened wish
     card: ['oval', 'moons', 'gothic', 'engraved'], // the tarot card's face
-    edge: ['vines', 'moon', 'victorian', 'skull', 'cross', 'oak', 'flourish', 'lace', 'batlace'], // the pop-ups' edge
+    vine: ['classic', 'rose', 'moon', 'bramble', 'ivy', 'nightshade', 'moth', 'bells', 'trailing'], // the corner vines on pop-ups and windows
   };
   const params = new URLSearchParams(location.search);
   Object.entries(LOOK).forEach(([key, opts]) => {

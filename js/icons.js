@@ -263,5 +263,98 @@ window.CutPaper = (() => {
         `<circle class="glint" cx="${x - .9}" cy="${y - 1.2}" r=".8"/>`).join('') +
     `</g></svg>`;
 
-  return { svg, seal, star, CORNER, ICONS, valid, label, keys: STICKERS.filter((n) => n !== 'icn09').map((n) => 'st:' + n) };
+  /* more corner vines (LOOK.vine): the same inked hand, different plants */
+  const f = (n) => n.toFixed(1);
+  const STEM_L = 'M12 112C8 98 15 88 11 74C8 62 14 52 12 40C11 28 13 18 20 14C26 10 34 11 42 12';
+  const STEM_T = 'M42 12C54 13 62 7 74 9C84 11 92 13 104 10';
+  const stem = (w = 1) => `<path stroke-width="${2.4 * w}" d="${STEM_L}"/><path stroke-width="${1.8 * w}" d="${STEM_T}"/>` +
+    `<path stroke-width="${1.2 * w}" d="M104 10C108 9 111 8 113 6"/>`;
+  const curl = (d, w = 1.3) => `<path stroke-width="${w}" d="${d}"/>`;
+  const wrap = (lines, fills, box = 120) => `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true">` +
+    `<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${lines}</g><g fill="currentColor">${fills}</g></svg>`;
+  // a rose seen from above: a tight spiral inside a ring of petals
+  const rose = (x, y, r) => {
+    let d = '';
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40, a = t * Math.PI * 5, rr = r * (1 - t * 0.85);
+      d += (i ? 'L' : 'M') + f(x + Math.cos(a) * rr) + ' ' + f(y + Math.sin(a) * rr);
+    }
+    let p = '';
+    for (let i = 0; i < 5; i++) {
+      const a0 = (i / 5) * Math.PI * 2, a1 = a0 + Math.PI * 2 / 5;
+      p += `M${f(x + Math.cos(a0) * r)} ${f(y + Math.sin(a0) * r)}Q${f(x + Math.cos((a0 + a1) / 2) * r * 1.45)} ${f(y + Math.sin((a0 + a1) / 2) * r * 1.45)} ${f(x + Math.cos(a1) * r)} ${f(y + Math.sin(a1) * r)}`;
+    }
+    return `<path stroke-width="1.1" d="${d}"/><path stroke-width="1.2" d="${p}"/>`;
+  };
+  const bud = (x, y, deg) => `<path transform="translate(${x} ${y}) rotate(${deg})" d="M0 0C-3 -2 -3 -7 0 -9C3 -7 3 -2 0 0Z"/>`;
+  const thorn = (x, y, deg, s = 4) => `<path transform="translate(${x} ${y}) rotate(${deg})" d="M-1.2 0L0 ${-s}L1.2 0Z"/>`;
+  const ivy = (x, y, deg, s = 6) => `<path transform="translate(${x} ${y}) rotate(${deg}) scale(${s})" d="M0 0Q-.3 -.25 -.95 -.4Q-.6 -.62 -.58 -.78Q-.42 -.95 -.62 -1.2Q-.3 -1.1 -.14 -1Q-.1 -1.3 0 -1.5Q.1 -1.3 .14 -1Q.3 -1.1 .62 -1.2Q.42 -.95 .58 -.78Q.6 -.62 .95 -.4Q.3 -.25 0 0Z"/>`;
+  const crescent = (x, y, r) => `<path d="M${f(x + r * .3)} ${f(y - r * .95)}A${r} ${r} 0 1 0 ${f(x + r * .3)} ${f(y + r * .95)}A${f(r * 1.15)} ${f(r * 1.15)} 0 0 1 ${f(x + r * .3)} ${f(y - r * .95)}Z"/>`;
+  const bell = (x, y, deg, s = 1) => `<path transform="translate(${x} ${y}) rotate(${deg}) scale(${s})" d="M-2.6 0C-3 3 -3.4 5.5 -5 7.5L-3 6.8L-1.6 8L0 6.9L1.6 8L3 6.8L5 7.5C3.4 5.5 3 3 2.6 0Q0 -1.4 -2.6 0Z"/>`;
+  const berries = (x, y) => [[0, 0, 2.3], [-3.4, 2.6, 2], [3.2, 2.8, 2.1], [0, 5.2, 2.2], [-1.6, 8.6, 1.7], [2, 8.4, 1.5]]
+    .map(([dx, dy, r]) => `<circle cx="${f(x + dx)}" cy="${f(y + dy)}" r="${r}"/>`).join('');
+  const flower5 = (x, y, r) => Array.from({ length: 5 }, (_, i) => {
+    const a = (i / 5) * 360;
+    return `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C${-r * .45} ${-r * .5} ${-r * .3} ${-r} 0 ${-r}C${r * .3} ${-r} ${r * .45} ${-r * .5} 0 0Z"/>`;
+  }).join('') + `<circle cx="${x}" cy="${y}" r="${r * .22}" fill="var(--void, #0e0614)"/>`;
+  const moth = (x, y, deg, s = 1) => `<g transform="translate(${x} ${y}) rotate(${deg}) scale(${s})">` +
+    `<path d="M0 -1C-4 -7 -12 -8 -13 -3C-13 1 -6 2 0 1Z"/><path d="M0 -1C4 -7 12 -8 13 -3C13 1 6 2 0 1Z"/>` +
+    `<path d="M0 1C-3 3 -8 7 -7 9C-5 10 -2 6 0 2Z"/><path d="M0 1C3 3 8 7 7 9C5 10 2 6 0 2Z"/>` +
+    `<ellipse cx="0" cy="1.5" rx="1.2" ry="4.5"/>` +
+    `<path d="M-.5 -2.6Q-3 -7 -5 -7.6M.5 -2.6Q3 -7 5 -7.6" fill="none" stroke="currentColor" stroke-width=".7"/>` +
+    `<circle cx="-7.4" cy="-3.6" r="1.3" fill="var(--void, #0e0614)"/><circle cx="7.4" cy="-3.6" r="1.3" fill="var(--void, #0e0614)"/></g>`;
+
+  const CORNERS = {
+    classic: CORNER,
+    rose: wrap(stem() +
+      curl('M12 56C18 54 23 49 22 44') + curl('M74 9C76 15 80 18 84 17'),
+      leaf(11, 96, 200, 8) + leaf(13, 30, -35, 6) + leaf(48, 12, -95, 7) + leaf(95, 12, -80, 6) +
+      thorn(10, 88, -110) + thorn(13, 66, 70) + thorn(11, 78, -100, 3.5) + thorn(30, 11, -10) + thorn(64, 9, 170, 3.5) + thorn(88, 12, 160) +
+      `<g fill="none" stroke="currentColor" stroke-linecap="round">${rose(24, 22, 7.5)}${rose(60, 18, 4.6)}${rose(19, 64, 4.6)}</g>` +
+      bud(113, 6, 60) + bud(12, 114, 200) + bud(86, 18, 170)),
+    moon: wrap(stem() +
+      `<path stroke-width=".8" d="M36 11.5V34M70 9V43.5M92 12.6V27M12 64H24"/>` + curl('M20 14C24 20 30 24 34 22C38 20 37 15 33 15C30 15 29 18 31 19', 1.5),
+      leaf(11, 96, 200, 8) + leaf(12, 80, -20, 7) + leaf(13, 30, -35, 6) + leaf(48, 12, -95, 7) + leaf(78, 10, 95, 7) +
+      crescent(70, 51, 7.5) + `<path d="${star(36, 38, 4.5)}"/><path d="${star(92, 31, 3.6)}"/><path d="${star(27.5, 64, 3.2)}"/>` +
+      `<path d="${star(114, 6, 5)}"/><circle cx="12" cy="113" r="2.6"/>`),
+    bramble: wrap(
+      `<path stroke-width="1.9" d="M10 114C12 96 8 84 13 70C17 58 9 46 13 34C16 22 22 14 34 11C48 8 60 12 72 8C86 4 98 10 112 6"/>` +
+      `<path stroke-width="1.3" d="M15 110C9 94 16 80 10 66C6 54 17 44 12 30C9 20 16 12 26 13C40 14 50 8 64 12C78 15 92 8 106 13"/>` +
+      curl('M13 70C19 72 24 68 23 63', 1.1) + curl('M64 12C66 18 71 20 74 17', 1.1),
+      [[10, 100, -100], [14, 90, 80], [9, 80, -95], [15, 72, 75], [11, 58, -90], [14, 48, 85], [10, 40, -95], [15, 30, 60], [18, 18, 20],
+        [26, 13, -40], [40, 9, -15], [50, 12, 165], [58, 9, -10], [70, 12, 170], [80, 6, -5], [90, 10, 175], [100, 6, 0]]
+        .map(([x, y, d], i) => thorn(x, y, d, 3 + (i % 3))).join('') + leaf(46, 10, -110, 6) + `<path d="${star(113, 6, 4)}"/>`),
+    ivy: wrap(stem(.9) +
+      curl('M12 56C18 54 23 49 22 44C21 40 17 40 17 43') + curl('M58 10C60 16 66 20 70 18C73 16 72 13 70 13'),
+      ivy(11, 100, 250, 6.5) + ivy(12, 88, 80, 6) + ivy(11, 74, 260, 7) + ivy(13, 62, 95, 5.5) + ivy(12, 48, 255, 6.5) + ivy(12, 36, 75, 6) +
+      ivy(16, 22, 240, 5.5) + ivy(30, 12, 0, 6.5) + ivy(42, 12, 180, 6) + ivy(54, 12, 5, 5.5) + ivy(68, 9, 185, 6.5) + ivy(82, 11, 0, 6) +
+      ivy(96, 11, 190, 5) + ivy(108, 8, 20, 4.5)),
+    nightshade: wrap(stem() +
+      `<path stroke-width="1" d="M30 12Q32 18 31 23M56 12Q58 20 57 26M84 11Q85 16 84 20M12 48Q18 50 21 55M11 82Q17 84 19 89"/>` +
+      curl('M20 14C24 20 30 24 34 22C38 20 37 15 33 15C30 15 29 18 31 19', 1.4),
+      leaf(11, 96, 200, 8) + leaf(13, 30, -35, 6) + leaf(48, 12, -95, 7) + leaf(78, 10, 95, 7) + leaf(95, 12, -80, 6) +
+      berries(31, 25) + berries(57, 28) + berries(21, 57) + flower5(84, 23, 4.2) + flower5(20, 92, 4) + flower5(113, 6, 4.4)),
+    moth: wrap(stem() +
+      curl('M12 56C18 54 23 49 22 44C21 40 17 40 17 43C17 45 19 46 20 45') +
+      `<path stroke-width=".9" stroke-dasharray="1.5 2.6" d="M46 30C56 34 60 44 52 48C46 51 44 44 49 42C56 40 64 46 66 54"/>`,
+      leaf(11, 96, 200, 8) + leaf(12, 80, -20, 7) + leaf(11, 47, 195, 7) + leaf(48, 12, -95, 7) + leaf(78, 10, 95, 7) + leaf(95, 12, -80, 6) +
+      moth(34, 27, 28, 1.05) + `<path d="${star(68, 58, 2.6)}"/><path d="${star(114, 6, 5)}"/><circle cx="12" cy="113" r="2.6"/>`),
+    bells: wrap(stem() +
+      `<path stroke-width="1" d="M28 11.5C30 15 30 18 28 21M50 12C53 17 53 22 51 26M76 9.4C78 13 78 16 76 19M96 11.6C98 14 98 16 97 18M12 44C17 46 19 50 19 54M11 78C16 80 18 84 17 88"/>`,
+      leaf(11, 96, 200, 8) + leaf(13, 30, -35, 6) + leaf(40, 12, -95, 7) + leaf(64, 10, 95, 7) + leaf(88, 12, -80, 6) +
+      bell(28, 21, 10, 1) + bell(51, 26, 12, 1.25) + bell(76, 19, 8, .95) + bell(97, 18, 12, .75) + bell(19, 54, -10, 1.05) + bell(17, 88, -8, .95) +
+      `<path d="${star(114, 6, 4.4)}"/><circle cx="12" cy="113" r="2.6"/>`),
+    trailing: wrap(
+      `<path stroke-width="2.4" d="M12 172C9 150 15 134 11 116C8 98 14 80 12 62C11 40 12 24 20 16C28 9 42 11 56 12"/>` +
+      `<path stroke-width="1.8" d="M56 12C76 14 92 6 112 9C130 12 146 13 166 10"/>` +
+      curl('M166 10C170 9 172 6 171 3C170 1 167 2 168 4', 1.1) + curl('M12 172C14 176 12 178 10 177C8 176 9 174 10.5 174.5', 1.1) +
+      curl('M12 66C20 64 25 58 23 52C21 48 17 49 17 52C17 54 19 55 20 54') + curl('M12 130C18 130 22 125 21 121C20 118 17 119 17.5 121') +
+      curl('M84 11C86 18 92 22 96 20C99 18 98 15 96 15C94 15 94 17 95 18') + curl('M136 12C137 17 141 19 144 17C146 15 144 13 143 14') +
+      curl('M20 16C24 22 30 26 34 24C38 22 37 17 33 17C30 17 29 20 31 21', 1.5),
+      leaf(11, 150, 200, 8) + leaf(12, 104, -20, 7) + leaf(11, 84, 195, 7) + leaf(13, 36, -35, 6) + leaf(11, 160, -25, 6) +
+      leaf(62, 12, -95, 7) + leaf(104, 9, 95, 7) + leaf(122, 11, -80, 6) + leaf(152, 12, 100, 6) + leaf(40, 11, 90, 6) +
+      `<path d="${star(50, 30, 3)}"/><path d="${star(28, 92, 2.4)}"/>`, 180),
+  };
+
+  return { svg, seal, star, CORNER, CORNERS, ICONS, valid, label, keys: STICKERS.filter((n) => n !== 'icn09').map((n) => 'st:' + n) };
 })();
