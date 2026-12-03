@@ -482,6 +482,7 @@
 
   /* ---------- a wish, opened ---------- */
   const vd = $('#wishView');
+  vd.insertAdjacentHTML('beforeend', '<div class="view-back" aria-hidden="true"></div>');
   let viewing = null;
   function openWishView(id) {
     const x = getWish(id);
@@ -547,18 +548,17 @@
   }
 
   // brass eight-point stars drifting down while the card settles (as in a tarot spread)
-  const BRASS = '<svg viewBox="0 0 24 24"><polygon points="12.0,0.5 13.4,8.7 20.1,3.9 15.3,10.6 23.5,12.0 15.3,13.4 20.1,20.1 13.4,15.3 12.0,23.5 10.6,15.3 3.9,20.1 8.7,13.4 0.5,12.0 8.7,10.6 3.9,3.9 10.6,8.7" fill="#d9c592" stroke="#7d6538" stroke-width=".5"/>' +
-    '<polygon points="12,.5 13.4,10.6 12,12 10.6,10.6 12,.5 M12,12" fill="#f3e8c6" opacity=".55"/><circle cx="12" cy="12" r="1.5" fill="#fbf4de" stroke="#8c7445" stroke-width=".4"/></svg>';
+  const BRASS = '<svg viewBox="0 0 24 24"><g stroke="#6b5330" stroke-width=".22" stroke-linejoin="round"><polygon points="12,12 11.04,9.69 12.00,0.20" fill="#f5e7bb"/><polygon points="12,12 12.00,0.20 12.96,9.69" fill="#a8884a"/><polygon points="12,12 12.96,9.69 17.23,6.77" fill="#f5e7bb"/><polygon points="12,12 17.23,6.77 14.31,11.04" fill="#a8884a"/><polygon points="12,12 14.31,11.04 23.80,12.00" fill="#f5e7bb"/><polygon points="12,12 23.80,12.00 14.31,12.96" fill="#a8884a"/><polygon points="12,12 14.31,12.96 17.23,17.23" fill="#f5e7bb"/><polygon points="12,12 17.23,17.23 12.96,14.31" fill="#a8884a"/><polygon points="12,12 12.96,14.31 12.00,23.80" fill="#f5e7bb"/><polygon points="12,12 12.00,23.80 11.04,14.31" fill="#a8884a"/><polygon points="12,12 11.04,14.31 6.77,17.23" fill="#f5e7bb"/><polygon points="12,12 6.77,17.23 9.69,12.96" fill="#a8884a"/><polygon points="12,12 9.69,12.96 0.20,12.00" fill="#f5e7bb"/><polygon points="12,12 0.20,12.00 9.69,11.04" fill="#a8884a"/><polygon points="12,12 9.69,11.04 6.77,6.77" fill="#f5e7bb"/><polygon points="12,12 6.77,6.77 11.04,9.69" fill="#a8884a"/></g><circle cx="12" cy="12" r="1.25" fill="#fff8e2" stroke="#8c7445" stroke-width=".3"/><circle cx="11.6" cy="11.6" r=".4" fill="#fff"/></svg>';
   let fallTimer = 0;
   function starfall() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let fall = $('.view-fall', vd);
     if (!fall) { fall = document.createElement('div'); fall.className = 'view-fall'; fall.setAttribute('aria-hidden', 'true'); vd.append(fall); }
-    fall.innerHTML = Array.from({ length: 14 }, (_, i) => {
-      const x = 8 + Math.random() * 84, s = 10 + Math.random() * (i % 4 ? 12 : 22);
-      const fy = 45 + Math.random() * 50, sx = (Math.random() - 0.5) * 120, rot = (Math.random() - 0.5) * 220;
-      const d = 4.2 + Math.random() * 3, w = Math.random() * 1.4;
-      return `<i style="left:${x.toFixed(1)}%;width:${s.toFixed(0)}px;--fy:${fy.toFixed(0)}vh;--sx:${sx.toFixed(0)}px;--rot:${rot.toFixed(0)}deg;--d:${d.toFixed(2)}s;--w:${w.toFixed(2)}s">${BRASS}</i>`;
+    fall.innerHTML = Array.from({ length: 11 }, (_, i) => {
+      const x = 4 + Math.random() * 92, s = 22 + Math.random() * (i % 3 ? 26 : 46);
+      const fy = 55 + Math.random() * 50, sx = (Math.random() - 0.5) * 160, rot = (Math.random() - 0.5) * 140;
+      const d = 5 + Math.random() * 3.5, w = Math.random() * 1.8, wob = 1.8 + Math.random() * 1.6;
+      return `<i style="left:${x.toFixed(1)}%;width:${s.toFixed(0)}px;--fy:${fy.toFixed(0)}vh;--sx:${sx.toFixed(0)}px;--rot:${rot.toFixed(0)}deg;--d:${d.toFixed(2)}s;--w:${w.toFixed(2)}s;--wob:${wob.toFixed(2)}s">${BRASS}</i>`;
     }).join('');
     clearTimeout(fallTimer);
     fallTimer = setTimeout(() => { fall.innerHTML = ''; }, 9000);
@@ -869,6 +869,7 @@
     flutter: ['none', 'lace', 'plum', 'blue'],
     hem: ['hang', 'trim', 'petticoat', 'both', 'none'], // lace on the velvet pop-ups
     view: ['tarot', 'spread', 'mirror', 'y2k', 'velvet'], // an opened wish
+    card: ['oval', 'moons', 'gothic', 'engraved'], // the tarot card's face
   };
   const params = new URLSearchParams(location.search);
   Object.entries(LOOK).forEach(([key, opts]) => {

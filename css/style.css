@@ -1122,21 +1122,11 @@ body[data-view="tarot"] .frame > .view-x { display: block; top: 0; bottom: auto;
 @media (max-width: 640px) { body[data-view="tarot"] .frame > .view-x { right: 6px; top: -40px; } }
 
 /* ---------- opening a wish: the card is dealt, drifting down into place, while brass stars fall past ---------- */
-#wishView[open] { animation: none; }
-#wishView[open] .frame { animation: dealcard 1.4s cubic-bezier(.16, 1, .3, 1) both; }
-@keyframes dealcard {
-  0% { opacity: 0; transform: translateY(-110px) rotate(-6deg) scale(.97); }
-  35% { opacity: 1; }
-  100% { opacity: 1; transform: none; }
-}
-#wishView[open] .view-actions, #wishView[open] .frame > .view-x { animation: settle .7s ease .95s both; }
-@keyframes settle { from { opacity: 0; transform: translateY(-6px); } }
-#wishView[open]::backdrop { animation: dim .9s ease both; }
-@keyframes dim { from { opacity: 0; } }
 .view-fall { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
-.view-fall i { position: absolute; top: -40px; opacity: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)) drop-shadow(0 0 6px rgba(240, 220, 160, .25));
-  animation: starfall var(--d) cubic-bezier(.3, .55, .35, 1) var(--w) both; }
-.view-fall svg { display: block; width: 100%; height: auto; }
+.view-fall i { position: absolute; top: -70px; opacity: 0; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .5)) drop-shadow(0 0 10px rgba(245, 225, 170, .22));
+  animation: starfall var(--d) cubic-bezier(.33, .5, .35, 1) var(--w) both; }
+.view-fall svg { display: block; width: 100%; height: auto; animation: wobble var(--wob) ease-in-out infinite alternate; }
+@keyframes wobble { from { transform: rotate(-14deg) scale(.94); } to { transform: rotate(14deg) scale(1.04); } }
 @keyframes starfall {
   0% { opacity: 0; transform: translate(0, 0) rotate(0); }
   12% { opacity: 1; }
@@ -1151,3 +1141,99 @@ body[data-view="tarot"] #wishView .frame::before {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12.0,0.5%2013.4,8.7%2020.1,3.9%2015.3,10.6%2023.5,12.0%2015.3,13.4%2020.1,20.1%2013.4,15.3%2012.0,23.5%2010.6,15.3%203.9,20.1%208.7,13.4%200.5,12.0%208.7,10.6%203.9,3.9%2010.6,8.7' fill='%23d9c592' stroke='%237d6538' stroke-width='.5'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%23fbf4de'/%3E%3C/svg%3E") left bottom / 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12.0,0.5%2013.4,8.7%2020.1,3.9%2015.3,10.6%2023.5,12.0%2015.3,13.4%2020.1,20.1%2013.4,15.3%2012.0,23.5%2010.6,15.3%203.9,20.1%208.7,13.4%200.5,12.0%208.7,10.6%203.9,3.9%2010.6,8.7' fill='%23d9c592' stroke='%237d6538' stroke-width='.5'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%23fbf4de'/%3E%3C/svg%3E") right bottom / 22px no-repeat;
 }
 @media (prefers-reduced-motion: reduce) { #wishView[open] .frame, #wishView[open] .view-actions, #wishView[open] .frame > .view-x { animation: none; } }
+
+/* ---------- opening a wish: the card falls in face down, lifts, and turns over ---------- */
+#wishView[open] { animation: none; }
+#wishView[open]::backdrop { animation: dim .9s ease both; }
+@keyframes dim { from { opacity: 0; } }
+#wishView .frame { backface-visibility: hidden; }
+#wishView[open] .frame { animation: dealfront 2.5s both; }
+#wishView[open] .view-back { animation: dealback 2.5s both; }
+@keyframes dealfront {
+  0% { opacity: 0; transform: perspective(1600px) translateY(-150px) rotate(-7deg) rotateY(180deg); animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  42% { opacity: 1; transform: perspective(1600px) translateY(0) rotate(0) rotateY(180deg); animation-timing-function: ease-in-out; }
+  54% { opacity: 1; transform: perspective(1600px) translateY(-12px) scale(1.04) rotateY(180deg); animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  100% { opacity: 1; transform: perspective(1600px) translateY(0) scale(1) rotateY(0); }
+}
+@keyframes dealback {
+  0% { opacity: 0; transform: perspective(1600px) translateY(-150px) rotate(-7deg) rotateY(0); animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  42% { opacity: 1; transform: perspective(1600px) translateY(0) rotate(0) rotateY(0); animation-timing-function: ease-in-out; }
+  54% { opacity: 1; transform: perspective(1600px) translateY(-12px) scale(1.04) rotateY(0); animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  100% { opacity: 1; transform: perspective(1600px) translateY(0) scale(1) rotateY(-180deg); }
+}
+#wishView[open] .view-actions, #wishView[open] .frame > .view-x { animation: settle .7s ease 2.3s both; }
+@keyframes settle { from { opacity: 0; transform: translateY(-6px); } }
+.view-back { display: none; }
+body[data-view="tarot"] .view-back {
+  display: block; position: absolute; left: 0; top: 0; right: 0; bottom: 66px; z-index: 5; pointer-events: none; border-radius: 16px;
+  background: url("../assets/tarot/back.webp") center / cover; backface-visibility: hidden;
+  box-shadow: 0 0 0 1px #000, 0 0 40px rgba(120, 80, 170, .25), 0 26px 70px rgba(0, 0, 0, .8);
+}
+@media (prefers-reduced-motion: reduce) {
+  #wishView[open] .frame, #wishView[open] .view-actions, #wishView[open] .frame > .view-x { animation: none; }
+  #wishView[open] .view-back { animation: none; transform: rotateY(180deg); }
+}
+
+/* ---------- the tarot card's face (LOOK.card): borders taken from the tarot references ---------- */
+body[data-view="tarot"][data-card] #wishView .frame { aspect-ratio: 2 / 3; }
+body[data-view="tarot"][data-card] #wishView .frame::before { display: none; }
+/* moon phases: fine cream lines and a row of moons, the window and banner sit inside */
+body[data-view="tarot"][data-card="moons"] #wishView .frame {
+  padding: 17% 15% 11%;
+  background: url("../assets/tarot/front-moons.webp") center / 100% 100% no-repeat,
+    radial-gradient(90% 55% at 50% 40%, rgba(96, 54, 140, .35), transparent 75%),
+    linear-gradient(rgba(12, 4, 20, .84), rgba(12, 4, 20, .84)), url("../assets/bg/velvet.webp") 0 0 / 420px repeat #160a22;
+  box-shadow: 0 0 0 1px #000, 0 0 40px rgba(120, 80, 170, .25), 0 26px 70px rgba(0, 0, 0, .8);
+}
+body[data-view="tarot"][data-card="moons"] .frame > .view-num { display: none; }
+body[data-view="tarot"][data-card="moons"] .view-art { border-color: rgba(240, 228, 200, .35); }
+body[data-view="tarot"][data-card="moons"] #viewTitle { margin: -14px -8px 2px; }
+/* gothic spires: a silver crown over the window */
+body[data-view="tarot"][data-card="gothic"] #wishView .frame {
+  padding: 27% 13% 10%;
+  background: url("../assets/tarot/front-gothic.webp") center / 94% 97% no-repeat,
+    radial-gradient(90% 55% at 50% 45%, rgba(96, 54, 140, .35), transparent 75%),
+    linear-gradient(rgba(12, 4, 20, .84), rgba(12, 4, 20, .84)), url("../assets/bg/velvet.webp") 0 0 / 420px repeat #160a22;
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px rgba(201, 167, 232, .3), 0 0 40px rgba(120, 80, 170, .25), 0 26px 70px rgba(0, 0, 0, .8);
+}
+body[data-view="tarot"][data-card="gothic"] .frame > .view-num { position: absolute; left: 0; right: 0; top: 23%; margin: 0; font-size: .85rem; }
+body[data-view="tarot"][data-card="gothic"] .view-art { border-radius: 8px 8px 6px 6px; margin-top: 10px; }
+body[data-view="tarot"][data-card="gothic"] #viewTitle { margin: -14px -6px 2px; }
+/* ornate oval card and engraved floral oval: the photo sits straight in the card's own window */
+body[data-view="tarot"][data-card="oval"] #wishView .frame, body[data-view="tarot"][data-card="engraved"] #wishView .frame {
+  padding: 0; box-shadow: 0 0 0 1px #000, 0 0 40px rgba(120, 80, 170, .25), 0 26px 70px rgba(0, 0, 0, .8);
+}
+body[data-view="tarot"][data-card="oval"] #wishView .frame { aspect-ratio: 600 / 895; background: url("../assets/tarot/front-oval.webp") center / 100% 100% no-repeat, #1a0d2a; }
+body[data-view="tarot"][data-card="engraved"] #wishView .frame { aspect-ratio: 600 / 863; background: url("../assets/tarot/front-engraved.webp") center / 100% 100% no-repeat, #1a0d2a; }
+body[data-view="tarot"][data-card="oval"] .view-stars, body[data-view="tarot"][data-card="engraved"] .view-stars,
+body[data-view="tarot"][data-card="oval"] .frame > .view-num, body[data-view="tarot"][data-card="engraved"] .frame > .view-num { display: none; }
+body[data-view="tarot"][data-card="oval"] .view-info, body[data-view="tarot"][data-card="engraved"] .view-info { position: static; }
+body[data-view="tarot"][data-card="oval"] .view-art, body[data-view="tarot"][data-card="engraved"] .view-art {
+  position: absolute; z-index: 0; padding: 0; margin: 0; border: 0; border-radius: 50%; background: #12061c; box-shadow: none; display: block;
+}
+body[data-view="tarot"][data-card="oval"] .view-art { left: 25.4%; top: 20.4%; width: 49.6%; height: 45.6%; }
+body[data-view="tarot"][data-card="engraved"] .view-art { left: 23.6%; top: 25%; width: 54.8%; height: 50%; }
+body[data-view="tarot"][data-card="oval"] .view-art .hang, body[data-view="tarot"][data-card="engraved"] .view-art .hang { width: 100%; max-width: none; height: 100%; aspect-ratio: auto; filter: none; transform: none; }
+body[data-view="tarot"][data-card="oval"] .view-art .frame-img, body[data-view="tarot"][data-card="engraved"] .view-art .frame-img,
+body[data-view="tarot"][data-card="oval"] .view-art .hang::after, body[data-view="tarot"][data-card="engraved"] .view-art .hang::after { display: none; }
+body[data-view="tarot"][data-card="oval"] .view-art .pic, body[data-view="tarot"][data-card="engraved"] .view-art .pic { inset: 0; }
+body[data-view="tarot"][data-card="oval"] .frame { overflow: visible; }
+body[data-view="tarot"][data-card="oval"] #viewTitle, body[data-view="tarot"][data-card="engraved"] #viewTitle {
+  position: absolute; left: 14%; right: 14%; margin: 0; padding: 6px 18px 5px; font-size: .86rem; letter-spacing: .16em;
+}
+body[data-view="tarot"][data-card="oval"] #viewTitle { top: 69.5%; background: linear-gradient(#1d1430, #0d0818); border-color: #8f86c8; }
+body[data-view="tarot"][data-card="engraved"] #viewTitle { top: 71%; background: linear-gradient(#222, #0b0b0b); border-color: #cfcfcf; }
+body[data-view="tarot"][data-card="oval"] .view-meta, body[data-view="tarot"][data-card="engraved"] .view-meta { position: absolute; left: 22%; right: 22%; bottom: 7.5%; font-size: .9rem; color: #cfc6ef; }
+body[data-view="tarot"][data-card="oval"] .view-note, body[data-view="tarot"][data-card="engraved"] .view-note { position: absolute; left: 20%; right: 20%; top: 79%; font-size: 1rem; -webkit-line-clamp: 2; }
+body[data-view="tarot"][data-card="engraved"] .view-note { top: 84%; -webkit-line-clamp: 1; }
+body[data-view="tarot"] .view-actions { flex-wrap: nowrap; white-space: nowrap; }
+body[data-view="tarot"][data-card="moons"] .view-art .hang, body[data-view="tarot"][data-card="gothic"] .view-art .hang { width: 170px; }
+body[data-view="tarot"][data-card="moons"] .view-art, body[data-view="tarot"][data-card="gothic"] .view-art { flex: 0 1 auto; min-height: 0; padding: 14px 20px 10px; }
+body[data-view="tarot"][data-card="moons"] .view-note, body[data-view="tarot"][data-card="gothic"] .view-note { -webkit-line-clamp: 1; font-size: 1rem; }
+body[data-view="tarot"][data-card="moons"] .view-info, body[data-view="tarot"][data-card="gothic"] .view-info { gap: 3px; }
+body[data-view="tarot"][data-card="moons"] #wishView .frame { padding: 17% 15% 16%; }
+body[data-view="tarot"][data-card="gothic"] #wishView .frame { padding: 28% 14% 15%; }
+body[data-view="tarot"] .view-grid { position: static; }
+body[data-view="tarot"][data-card="moons"] .view-art, body[data-view="tarot"][data-card="gothic"] .view-art { flex: 1 1 auto; }
+body[data-view="tarot"][data-card="moons"] .view-art .hang, body[data-view="tarot"][data-card="gothic"] .view-art .hang { width: 190px; }
+body[data-view="tarot"][data-card="moons"] #wishView .frame { padding-bottom: 21%; }
