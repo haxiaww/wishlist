@@ -142,10 +142,6 @@ body[data-view="tarot"] #wishView[open] .view-summon { display: block; position:
   16% { opacity: 1; transform: translate(66%, 0) rotate(8deg) scale(.8); animation-timing-function: ease-in-out; } 27% { transform: translate(66%, -5px) rotate(7deg) scale(.8); animation-timing-function: ease-in-out; }
   36% { opacity: 1; transform: translate(66%, 0) rotate(8deg) scale(.8); animation-timing-function: cubic-bezier(.55, 0, .75, .4); } 60%, 100% { opacity: 0; transform: translate(130%, 0) rotate(16deg) scale(.74); } }
 
-/* a replay button, only on localhost */
-.deal-pick { position: fixed; left: 14px; bottom: 14px; z-index: 20; padding: 0; background: none; border: 0; }
-#wishView .deal-pick { position: absolute; left: 50%; bottom: -62px; transform: translateX(-50%); }
-.deal-pick button { font: 14px/1 "Cormorant Garamond", Georgia, serif; color: #e8dcf5; background: rgba(18, 7, 27, .88); border: 1px solid rgba(201, 167, 232, .45); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   #wishView[open] .frame { animation: none; } #wishView[open] .view-back { animation: none; transform: rotateY(180deg); }
   body[data-view] #wishView[open] .view-summon { display: none; }

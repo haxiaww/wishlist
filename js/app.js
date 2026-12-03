@@ -75,7 +75,8 @@
     document.body.classList.toggle('readonly', !canEdit());
     document.body.classList.toggle('online', mode === 'online');
     const k = $('#keyBtn');
-    if (k) { k.hidden = mode !== 'online'; k.title = passcode ? 'editing unlocked (click to lock)' : 'unlock editing'; k.classList.toggle('on', !!passcode); }
+    if (k) { k.hidden = false; // shown in the local preview too, so it can be seen and tried
+      k.title = passcode ? 'editing unlocked (click to lock)' : 'unlock editing'; k.classList.toggle('on', !!passcode); }
   }
 
   const api = (path, opts = {}) => fetch(path, {
@@ -537,16 +538,6 @@
     if (!el) { el = document.createElement('div'); el.className = 'view-summon'; el.setAttribute('aria-hidden', 'true'); vd.append(el); }
     const bg = getComputedStyle($('.view-back', vd)).backgroundImage.replace(/"/g, "'");
     el.innerHTML = `<i class="s-card l" style="background-image:${bg}"></i><i class="s-card r" style="background-image:${bg}"></i>`;
-  }
-  // on localhost: a button to replay the entrance
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) {
-    const pick = document.createElement('div');
-    pick.className = 'deal-pick';
-    pick.innerHTML = '<button type="button">replay entrance ↻</button>';
-    document.body.append(pick);
-    $('button', pick).addEventListener('click', () => { if (!viewing) return; const id = viewing.id; if (vd.open) vd.close(); requestAnimationFrame(() => openWishView(id)); });
-    // an open card blocks the page, so the button rides along inside it
-    new MutationObserver(() => { (vd.open ? vd : document.body).append(pick); }).observe(vd, { attributes: true, attributeFilter: ['open'] });
   }
   vd.addEventListener('close', () => vd.classList.remove('dealt'));
   vd.addEventListener('click', (e) => {
@@ -1019,6 +1010,7 @@
     e.preventDefault();
     const code = $('#passForm').code.value;
     if (!code) return;
+    if (mode === 'local') { pd.close(); toast('this is the local preview: the passcode works on the live site ☾'); return; }
     $('#passErr').textContent = '…';
     try {
       await tryUnlock(code);
