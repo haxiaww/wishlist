@@ -41,6 +41,24 @@
     return /^https?:\/\//i.test(u) ? u : '';
   }
   const safeImg = (u) => (/^data:image\//i.test(String(u || '')) || /^\/api\/img\?k=[a-f0-9]{64}$/.test(String(u || '')) ? u : safeLink(u));
+  // photos kept inside the saved wishlist (local mode) are long data: URLs; turn each into an in-memory blob: URL once,
+  // so pages stay light and the browser decodes every photo only one time
+  const blobSrc = new Map();
+  const photoSrc = (u) => {
+    const src = safeImg(u);
+    if (!src || !src.startsWith('data:')) return src;
+    let b = blobSrc.get(src);
+    if (!b) {
+      try {
+        const [head, data] = src.split(',');
+        const bin = atob(data), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        b = URL.createObjectURL(new Blob([bytes], { type: head.slice(5).split(';')[0] }));
+      } catch { b = src; }
+      blobSrc.set(src, b);
+    }
+    return b;
+  };
   const priceNum = (p) => {
     const m = String(p || '').replace(/,/g, '').match(/\d+(\.\d+)?/);
     return m ? parseFloat(m[0]) : null;
@@ -252,7 +270,7 @@
       el.style.setProperty('--tilt', (l.tilt || 0) + 'deg');
       setPos(el, l);
       el.innerHTML =
-        `<span class="art">${l.img ? `<img src="${esc(l.img)}" alt="" draggable="false">` : CutPaper.svg(l.icon, hash(l.id))}</span>` +
+        `<span class="art">${l.img ? `<img src="${esc(photoSrc(l.img))}" alt="" draggable="false">` : CutPaper.svg(l.icon, hash(l.id))}</span>` +
         `<span class="label">${esc(l.name)}</span><span class="count"></span>` + HAUNT;
       draggable(el, l, () => openWindow(l.id));
       d.append(el);
@@ -461,7 +479,7 @@
   function portraitHTML(x) {
     const fr = FRAMES.find((f) => f.src === 'frame-baroque'); // one frame for every wish
     const [hl, ht, hr, hb] = fr.hole;
-    const img = safeImg(x.img);
+    const img = photoSrc(x.img);
     return `<div class="hang" style="--ar:${fr.w}/${fr.h};--hl:${hl};--ht:${ht};--hr:${hr};--hb:${hb}">
         <div class="pic ${fr.shape}">${img ? `<img src="${esc(img)}" alt="" decoding="async" style="${cropStyle(x.crop)}">` : '<span class="nopic">☾</span>'}<span class="glass" aria-hidden="true"><i>${GLINT}</i><i>${GLINT}</i></span></div>
         <img class="frame-img" src="assets/bg/${fr.src}.webp" alt="" draggable="false">
@@ -1037,15 +1055,15 @@
     renderDesktop();
     warmPhotos();
   }
-  // start fetching every wish photo right away, quietly, so they are already here when a window opens
+  // fetch and decode every photo right away, so they are already here when a window opens
   const warmed = [];
   function warmPhotos() {
-    const go = () => state.wishes.forEach((w) => {
-      const src = safeImg(w.img);
-      if (!src || src.startsWith('data:')) return;
-      const im = new Image(); im.decoding = 'async'; im.src = src; warmed.push(im);
+    const go = () => [...state.wishes, ...state.lists].forEach((w) => {
+      const src = photoSrc(w.img);
+      if (!src) return;
+      const im = new Image(); im.decoding = 'async'; im.src = src; im.decode?.().catch(() => {}); warmed.push(im);
     });
-    (window.requestIdleCallback || setTimeout)(go, 200);
+    go(); // right away: in local mode they are already in memory, online they start downloading now
   }
 
   // the first time the shared wishlist is unlocked, carry over the layout (lists, icons,
