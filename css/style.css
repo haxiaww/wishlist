@@ -996,7 +996,7 @@ body[data-view="tarot"] #wishView .frame {
     url("../assets/bg/damask.webp") 0 0 / 316px 289px repeat #1e0c2c;
   box-shadow:
     inset 0 0 0 1px rgba(201, 167, 232, .6), inset 0 0 0 8px #12071b, inset 0 0 0 9px #b693d9, inset 0 0 0 12px #12071b, inset 0 0 0 13px rgba(182, 147, 217, .35),
-    0 0 0 1px #000, 0 0 40px rgba(120, 80, 170, .25), 0 26px 70px rgba(0, 0, 0, .8);
+    0 0 0 1px #000, 0 26px 70px rgba(0, 0, 0, .8);
 }
 /* four stars pinned in the corners of the border */
 body[data-view="tarot"] #wishView .frame::before {
@@ -1095,7 +1095,7 @@ body[data-view="tarot"] #wishView .frame::before {
 body[data-view="tarot"] .view-back {
   display: block; position: absolute; left: 0; top: 0; right: 0; bottom: 66px; z-index: 5; pointer-events: none; border-radius: 16px;
   background: url("../assets/tarot/back-lilac.webp") center / cover; backface-visibility: hidden;
-  box-shadow: 0 0 0 1px #000, 0 0 40px rgba(120, 80, 170, .25), 0 26px 70px rgba(0, 0, 0, .8);
+  box-shadow: 0 0 0 1px #000, 0 26px 70px rgba(0, 0, 0, .8);
 }
 @media (prefers-reduced-motion: reduce) {
   #wishView[open] .frame, #wishView[open] .view-actions, #wishView[open] .frame > .view-x { animation: none; }
@@ -1111,7 +1111,7 @@ body[data-view="tarot"][data-card="moons"] #wishView .frame {
   background: url("../assets/tarot/front-moons.webp") center / 100% 100% no-repeat,
     radial-gradient(90% 55% at 50% 40%, rgba(96, 54, 140, .35), transparent 75%),
     linear-gradient(rgba(12, 4, 20, .84), rgba(12, 4, 20, .84)), url("../assets/bg/damask.webp") 0 0 / 316px 289px repeat #1e0c2c;
-  box-shadow: 0 0 0 1px #000, 0 0 40px rgba(120, 80, 170, .25), 0 26px 70px rgba(0, 0, 0, .8);
+  box-shadow: 0 0 0 1px #000, 0 26px 70px rgba(0, 0, 0, .8);
 }
 body[data-view="tarot"][data-card="moons"] .frame > .view-num { display: none; }
 body[data-view="tarot"][data-card="moons"] .view-art { border-color: rgba(240, 228, 200, .35); }
@@ -1122,14 +1122,14 @@ body[data-view="tarot"][data-card="gothic"] #wishView .frame {
   background: url("../assets/tarot/front-gothic.webp") center / 94% 97% no-repeat,
     radial-gradient(90% 55% at 50% 45%, rgba(96, 54, 140, .35), transparent 75%),
     linear-gradient(rgba(12, 4, 20, .84), rgba(12, 4, 20, .84)), url("../assets/bg/damask.webp") 0 0 / 316px 289px repeat #1e0c2c;
-  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px rgba(201, 167, 232, .3), 0 0 40px rgba(120, 80, 170, .25), 0 26px 70px rgba(0, 0, 0, .8);
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px rgba(201, 167, 232, .3), 0 26px 70px rgba(0, 0, 0, .8);
 }
 body[data-view="tarot"][data-card="gothic"] .frame > .view-num { position: absolute; left: 0; right: 0; top: 23%; margin: 0; font-size: .85rem; }
 body[data-view="tarot"][data-card="gothic"] .view-art { border-radius: 8px 8px 6px 6px; margin-top: 10px; }
 body[data-view="tarot"][data-card="gothic"] #viewTitle { margin: -14px -6px 2px; }
 /* ornate oval card and engraved floral oval: the photo sits straight in the card's own window */
 body[data-view="tarot"][data-card="oval"] #wishView .frame, body[data-view="tarot"][data-card="engraved"] #wishView .frame {
-  padding: 0; box-shadow: 0 0 0 1px #000, 0 0 40px rgba(120, 80, 170, .25), 0 26px 70px rgba(0, 0, 0, .8);
+  padding: 0; box-shadow: 0 0 0 1px #000, 0 26px 70px rgba(0, 0, 0, .8);
 }
 body[data-view="tarot"][data-card="oval"] #wishView .frame { aspect-ratio: 600 / 895; background: url("../assets/tarot/front-oval.webp") center / 100% 100% no-repeat, #1a0d2a; }
 body[data-view="tarot"][data-card="engraved"] #wishView .frame { aspect-ratio: 600 / 863; background: url("../assets/tarot/front-engraved.webp") center / 100% 100% no-repeat, #1a0d2a; }
@@ -1182,9 +1182,9 @@ body[data-view="tarot"] #wishView .frame::after {
     radial-gradient(55% 40% at calc(40% - var(--mx) * 34%) calc(30% - var(--my) * 28%), rgba(240, 228, 255, .26), rgba(201, 167, 232, .08) 45%, transparent 72%),
     linear-gradient(118deg, transparent calc(28% - var(--mx) * 30%), rgba(236, 222, 255, .13) calc(40% - var(--mx) * 30%), rgba(255, 246, 225, .07) calc(44% - var(--mx) * 30%), transparent calc(56% - var(--mx) * 30%));
 }
-/* a soft lilac halo around the card while the pointer is on it */
+/* no halo around the card on hover: it only brightens a touch */
 body[data-view="tarot"] #wishView.dealt .frame { transition: --mx 1.6s cubic-bezier(.22, .61, .36, 1), --my 1.6s cubic-bezier(.22, .61, .36, 1), filter 1s ease; }
-body[data-view="tarot"] #wishView.dealt .frame:hover { filter: drop-shadow(0 0 14px rgba(201, 167, 232, .38)) brightness(1.06); }
+body[data-view="tarot"] #wishView.dealt .frame:hover { filter: brightness(1.05); }
 /* sit the card a little lower on the page */
 /* the card sits a little low: the space above it is shared with the star garland */
 body[data-view="tarot"] #wishView.dealt .frame:hover::after { opacity: 1; }
@@ -1215,7 +1215,7 @@ body[data-view="tarot"][data-card="oval"] .view-info, body[data-view="tarot"][da
 }
 body[data-view="tarot"][data-card="oval"] #viewTitle, body[data-view="tarot"][data-card="engraved"] #viewTitle {
   position: static; display: block; max-width: 380px; text-align: center; text-wrap: balance; margin: 0; padding: 0; clip-path: none; background: none; border: 0; box-shadow: none;
-  font: 700 2rem/1.12 var(--f-title); text-transform: none; letter-spacing: .01em; color: var(--ink); text-shadow: 0 0 2px #0c0414, 0 0 16px rgba(12, 4, 20, .9), 0 0 22px rgba(201, 167, 232, .25);
+  font: 700 2rem/1.12 var(--f-title); text-transform: none; letter-spacing: .01em; color: var(--ink); text-shadow: 0 0 2px #0c0414, 0 0 16px rgba(12, 4, 20, .9);
 }
 /* the whole name in one face, one size */
 body[data-view="tarot"][data-card="oval"] #viewTitle :is(.t1, .t2), body[data-view="tarot"][data-card="engraved"] #viewTitle :is(.t1, .t2) { font: inherit; display: inline; }
