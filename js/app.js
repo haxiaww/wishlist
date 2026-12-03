@@ -490,7 +490,7 @@
 
   /* ---------- a wish, opened ---------- */
   const vd = $('#wishView');
-  vd.insertAdjacentHTML('beforeend', `<div class="view-back" aria-hidden="true"><i class="b-glint">${GLINT}</i><i class="b-glint">${GLINT}</i></div>`);
+  vd.insertAdjacentHTML('beforeend', '<div class="view-back" aria-hidden="true"></div>');
   $('.frame', vd).insertAdjacentHTML('beforeend', `<div class="view-garland" aria-hidden="true">
       <svg viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M-8 20 C 60 78, 130 92, 200 64 S 330 30, 408 74" fill="none" stroke="#5a4426" stroke-width="2" stroke-linecap="round"/>
         <path d="M-8 20 C 60 78, 130 92, 200 64 S 330 30, 408 74" fill="none" stroke="rgba(230,205,150,.35)" stroke-width=".6" transform="translate(0,-.8)"/></svg>
@@ -541,7 +541,7 @@
     let el = $('.view-summon', vd);
     if (!el) { el = document.createElement('div'); el.className = 'view-summon'; el.setAttribute('aria-hidden', 'true'); vd.append(el); }
     const bg = getComputedStyle($('.view-back', vd)).backgroundImage.replace(/"/g, "'");
-    const tw = '<svg viewBox="-12 -12 24 24"><path d="M0-12C1-3 3-1 12 0C3 1 1 3 0 12C-1 3-3 1-12 0C-3-1-1-3 0-12Z" fill="#fff6dc"/></svg>';
+    const tw = GLINT; // thin black four-point stars, like the glints on the frame glass
     el.innerHTML = `<i class="s-card l" style="background-image:${bg}"></i><i class="s-card r" style="background-image:${bg}"></i>` +
       [[-34, 8, 0], [118, 18, .1], [-20, 70, .22], [126, 62, .05], [50, -8, .16], [8, 96, .3], [92, 100, .12]]
         .map(([x, y, d]) => `<i class="s-tw" style="left:${x}%;top:${y}%;animation-delay:${d}s">${tw}</i>`).join('');
