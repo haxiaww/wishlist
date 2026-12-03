@@ -489,7 +489,7 @@
       <svg viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M-8 20 C 60 78, 130 92, 200 64 S 330 30, 408 74" fill="none" stroke="#5a4426" stroke-width="2" stroke-linecap="round"/>
         <path d="M-8 20 C 60 78, 130 92, 200 64 S 330 30, 408 74" fill="none" stroke="rgba(230,205,150,.35)" stroke-width=".6" transform="translate(0,-.8)"/></svg>
       ${[[4, 20, 58, 0], [27, 72, 44, 1], [50, 60, 70, 2], [72, 46, 46, 0], [95, 66, 54, 1]].map(([x, y, w, k], i) =>
-        `<i style="left:${x}%;top:${y}%;width:${w}px;--wob:${(3.2 + i * 0.7).toFixed(1)}s;--del:${(i * 0.12).toFixed(2)}s">${starImg(k)}</i>`).join('')}
+        `<i style="left:${x}%;top:${y}%;width:${w}px;--wob:${(3.2 + i * 0.7).toFixed(1)}s;--del:${(i * 0.12).toFixed(2)}s;--tw:${(2.6 + ((i * 7) % 5) * 0.45).toFixed(2)}s">${starImg(k)}</i>`).join('')}
     </div>`);
   let viewing = null;
   function openWishView(id) {

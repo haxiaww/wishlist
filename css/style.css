@@ -1261,3 +1261,58 @@ body[data-view="tarot"] #wishView .view-visit:hover {
 body[data-view="tarot"] #wishView .chip { border-radius: 3px; transition: color .3s, border-color .3s, background .3s; }
 body[data-view="tarot"] #wishView .chip:hover { background: rgba(201, 167, 232, .14); border: 1px solid rgba(205, 196, 240, .7); color: #fff; }
 body[data-view="tarot"] #wishView .chip.quiet:hover { background: none; border-color: transparent; color: #f0b8c8; }
+
+/* ---------- the gold stars shine: a warm glow that breathes, and a glint flaring at their heart ---------- */
+body[data-view="tarot"] .view-garland i, .view-fall i { animation: starglow var(--tw, 3.4s) ease-in-out infinite; animation-delay: calc(var(--del, 0s) * -9); }
+.view-fall i { animation: starfall var(--d) cubic-bezier(.33, .5, .35, 1) var(--w) both, starglow 2.8s ease-in-out infinite; }
+@keyframes starglow {
+  0%, 100% { filter: brightness(1.08) drop-shadow(0 0 3px rgba(255, 226, 150, .75)) drop-shadow(0 0 10px rgba(255, 196, 100, .35)); }
+  50% { filter: brightness(1.28) drop-shadow(0 0 5px rgba(255, 236, 170, .95)) drop-shadow(0 0 18px rgba(255, 206, 120, .6)); }
+}
+body[data-view="tarot"] .view-garland i::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 130%; height: 130%; transform: translate(-50%, -50%) scale(.4) rotate(0deg); opacity: 0;
+  background:
+    linear-gradient(transparent 48.5%, rgba(255, 248, 220, .95) 50%, transparent 51.5%),
+    linear-gradient(90deg, transparent 48.5%, rgba(255, 248, 220, .95) 50%, transparent 51.5%),
+    radial-gradient(closest-side, rgba(255, 250, 230, .9), rgba(255, 230, 160, .3) 30%, transparent 60%);
+  -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 100%); mask: radial-gradient(closest-side, #000 20%, transparent 100%);
+  mix-blend-mode: screen; animation: glint var(--tw, 3.4s) ease-in-out infinite; animation-delay: calc(var(--del, 0s) * -9);
+}
+@keyframes glint { 0%, 70%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(0deg); } 82% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { body[data-view="tarot"] .view-garland i, body[data-view="tarot"] .view-garland i::after { animation: none; } }
+
+/* ---------- dusty shine: hovering a frame stirs up old glitter dust ---------- */
+/* specks of dust caught in the carving glint one by one as the frame turns (masked to the frame's own shape) */
+.hang::before {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background:
+    radial-gradient(circle, rgba(255, 246, 230, .95) 0 .9px, transparent 1.6px) 0 0 / 23px 19px,
+    radial-gradient(circle, rgba(236, 222, 255, .85) 0 .7px, transparent 1.3px) 7px 11px / 17px 29px,
+    radial-gradient(circle, rgba(255, 236, 200, .9) 0 1.1px, transparent 2px) 13px 3px / 41px 37px,
+    radial-gradient(circle, rgba(225, 205, 255, .7) 0 .6px, transparent 1.2px) 3px 17px / 13px 11px;
+  -webkit-mask: url("../assets/bg/frame-baroque.webp") center / 100% 100% no-repeat; mask: url("../assets/bg/frame-baroque.webp") center / 100% 100% no-repeat;
+  transition: opacity 1.2s ease;
+}
+.card:hover .hang::before { opacity: .75; animation: dustglint 4.5s ease-in-out infinite; }
+@keyframes dustglint {
+  0%, 100% { opacity: .45; background-position: 0 0, 7px 11px, 13px 3px, 3px 17px; }
+  33% { opacity: .85; background-position: 4px -3px, 3px 15px, 17px 7px, 6px 13px; }
+  66% { opacity: .6; background-position: -3px 4px, 10px 8px, 9px 0, 0 20px; }
+}
+/* dust motes hanging in the lamplight over the glass, drifting slowly upward */
+.pic .glass::after {
+  content: ""; position: absolute; inset: -20% 0; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(circle, rgba(250, 240, 255, .55) 0 1px, transparent 2.2px) 0 0 / 37px 43px,
+    radial-gradient(circle, rgba(255, 236, 205, .45) 0 .8px, transparent 1.8px) 11px 19px / 29px 53px,
+    radial-gradient(circle, rgba(230, 215, 255, .35) 0 1.4px, transparent 3px) 23px 7px / 61px 71px;
+  -webkit-mask: radial-gradient(70% 60% at calc(40% - var(--mx) * 20%) calc(40% - var(--my) * 20%), #000, transparent 75%);
+  mask: radial-gradient(70% 60% at calc(40% - var(--mx) * 20%) calc(40% - var(--my) * 20%), #000, transparent 75%);
+  transition: opacity 1.4s ease;
+}
+.card:hover .pic .glass::after { opacity: 1; animation: motes 14s linear infinite; }
+@keyframes motes {
+  from { background-position: 0 0, 11px 19px, 23px 7px; }
+  to { background-position: 9px -86px, 2px -87px, 31px -135px; }
+}
+@media (prefers-reduced-motion: reduce) { .card:hover .hang::before, .card:hover .pic .glass::after { animation: none; } }
