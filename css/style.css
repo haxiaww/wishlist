@@ -1166,7 +1166,7 @@ body[data-view="tarot"] #wishView .frame::before {
 .view-back { display: none; }
 body[data-view="tarot"] .view-back {
   display: block; position: absolute; left: 0; top: 0; right: 0; bottom: 66px; z-index: 5; pointer-events: none; border-radius: 16px;
-  background: url("../assets/tarot/back.webp") center / cover; backface-visibility: hidden;
+  background: url("../assets/tarot/back-lilac.webp") center / cover; backface-visibility: hidden;
   box-shadow: 0 0 0 1px #000, 0 0 40px rgba(120, 80, 170, .25), 0 26px 70px rgba(0, 0, 0, .8);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1237,3 +1237,22 @@ body[data-view="tarot"] .view-grid { position: static; }
 body[data-view="tarot"][data-card="moons"] .view-art, body[data-view="tarot"][data-card="gothic"] .view-art { flex: 1 1 auto; }
 body[data-view="tarot"][data-card="moons"] .view-art .hang, body[data-view="tarot"][data-card="gothic"] .view-art .hang { width: 190px; }
 body[data-view="tarot"][data-card="moons"] #wishView .frame { padding-bottom: 21%; }
+
+/* the card back is tinted to match each face */
+body[data-view="tarot"][data-card="oval"] .view-back { background-image: url("../assets/tarot/back-lilac.webp"); }
+body[data-view="tarot"][data-card="moons"] .view-back, body[data-view="tarot"][data-card="gothic"] .view-back { background-image: url("../assets/tarot/back-moon.webp"); }
+body[data-view="tarot"][data-card="engraved"] .view-back { background-image: url("../assets/tarot/back-grey.webp"); }
+/* after it turns over, the card tilts toward the pointer and lamplight drifts slowly across it */
+#wishView .frame { transition: --mx 1.6s cubic-bezier(.22, .61, .36, 1), --my 1.6s cubic-bezier(.22, .61, .36, 1); }
+body[data-view="tarot"] #wishView.dealt .frame {
+  animation: none; transform: perspective(1400px) rotateY(calc(var(--mx) * 7deg)) rotateX(calc(var(--my) * -6deg));
+}
+body[data-view="tarot"] #wishView .frame::after {
+  content: ""; position: absolute; inset: 0; z-index: 8; border-radius: inherit; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  transition: opacity 1.1s ease;
+  background:
+    radial-gradient(70% 50% at calc(40% - var(--mx) * 30%) calc(30% - var(--my) * 25%), rgba(240, 228, 255, .16), transparent 70%),
+    linear-gradient(118deg, transparent 35%, rgba(240, 225, 255, .1) 47%, rgba(255, 250, 255, .17) 50%, rgba(240, 225, 255, .1) 53%, transparent 65%)
+      calc(50% - var(--mx) * 45%) calc(50% - var(--my) * 20%) / 260% 260% no-repeat;
+}
+body[data-view="tarot"] #wishView.dealt .frame:hover::after { opacity: 1; }

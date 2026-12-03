@@ -471,13 +471,15 @@
   // and the carved frame slides the other way, slowly (the easing lives in CSS)
   let tilted = null;
   document.addEventListener('pointermove', (e) => {
-    const hang = e.target.closest?.('.card .hang, .view-art .hang');
+    // an opened tarot card tilts as a whole once it has turned over; otherwise a framed photo
+    const hang = e.target.closest?.('body[data-view="tarot"] #wishView.dealt .frame') || e.target.closest?.('.card .hang, .view-art .hang');
     if (tilted && tilted !== hang) { tilted.style.setProperty('--mx', 0); tilted.style.setProperty('--my', 0); }
     tilted = hang;
     if (!hang) return;
     const r = hang.getBoundingClientRect();
-    hang.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-    hang.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+    const clamp = (v) => Math.max(-1, Math.min(1, v)).toFixed(3);
+    hang.style.setProperty('--mx', clamp(((e.clientX - r.left) / r.width) * 2 - 1));
+    hang.style.setProperty('--my', clamp(((e.clientY - r.top) / r.height) * 2 - 1));
   }, { passive: true });
 
   /* ---------- a wish, opened ---------- */
@@ -519,6 +521,9 @@
     vd.classList.toggle('granted', !!x.granted);
     if (!vd.open) { vd.showModal(); starfall(); }
   }
+  // once the card has turned over it is free to tilt under the lamp
+  vd.addEventListener('animationend', (e) => { if (e.animationName === 'dealfront') vd.classList.add('dealt'); });
+  vd.addEventListener('close', () => vd.classList.remove('dealt'));
   vd.addEventListener('click', (e) => {
     if (e.target === vd) return vd.close(); // click outside the card
     const b = e.target.closest('button[data-act]');
