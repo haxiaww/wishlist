@@ -270,7 +270,7 @@ body:not([data-flutter="none"]) .flutter { display: block; }
 
 .titlebar {
   position: relative; flex: none; display: flex; align-items: center; gap: 12px;
-  height: 56px; padding: 0 44px;
+  height: 56px; padding: 0 24px 0 68px; /* everything sits a little to the right, clear of the left corner vine */
   border-bottom: 1.5px solid var(--bone);
   background: repeating-linear-gradient(90deg, #120818 0 14px, #26122f 14px 28px);
   user-select: none; touch-action: none;
