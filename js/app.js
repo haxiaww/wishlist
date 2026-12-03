@@ -485,6 +485,12 @@
   /* ---------- a wish, opened ---------- */
   const vd = $('#wishView');
   vd.insertAdjacentHTML('beforeend', '<div class="view-back" aria-hidden="true"></div>');
+  $('.frame', vd).insertAdjacentHTML('beforeend', `<div class="view-garland" aria-hidden="true">
+      <svg viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M-8 20 C 60 78, 130 92, 200 64 S 330 30, 408 74" fill="none" stroke="#5a4426" stroke-width="2" stroke-linecap="round"/>
+        <path d="M-8 20 C 60 78, 130 92, 200 64 S 330 30, 408 74" fill="none" stroke="rgba(230,205,150,.35)" stroke-width=".6" transform="translate(0,-.8)"/></svg>
+      ${[[4, 20, 58, 0], [27, 72, 44, 1], [50, 60, 70, 2], [72, 46, 46, 0], [95, 66, 54, 1]].map(([x, y, w, k], i) =>
+        `<i style="left:${x}%;top:${y}%;width:${w}px;--wob:${(3.2 + i * 0.7).toFixed(1)}s;--del:${(i * 0.12).toFixed(2)}s">${starImg(k)}</i>`).join('')}
+    </div>`);
   let viewing = null;
   function openWishView(id) {
     const x = getWish(id);
@@ -553,17 +559,21 @@
   }
 
   // brass eight-point stars drifting down while the card settles (as in a tarot spread)
-  const BRASS = '<svg viewBox="0 0 24 24"><g stroke="#6b5330" stroke-width=".22" stroke-linejoin="round"><polygon points="12,12 11.04,9.69 12.00,0.20" fill="#f5e7bb"/><polygon points="12,12 12.00,0.20 12.96,9.69" fill="#a8884a"/><polygon points="12,12 12.96,9.69 17.23,6.77" fill="#f5e7bb"/><polygon points="12,12 17.23,6.77 14.31,11.04" fill="#a8884a"/><polygon points="12,12 14.31,11.04 23.80,12.00" fill="#f5e7bb"/><polygon points="12,12 23.80,12.00 14.31,12.96" fill="#a8884a"/><polygon points="12,12 14.31,12.96 17.23,17.23" fill="#f5e7bb"/><polygon points="12,12 17.23,17.23 12.96,14.31" fill="#a8884a"/><polygon points="12,12 12.96,14.31 12.00,23.80" fill="#f5e7bb"/><polygon points="12,12 12.00,23.80 11.04,14.31" fill="#a8884a"/><polygon points="12,12 11.04,14.31 6.77,17.23" fill="#f5e7bb"/><polygon points="12,12 6.77,17.23 9.69,12.96" fill="#a8884a"/><polygon points="12,12 9.69,12.96 0.20,12.00" fill="#f5e7bb"/><polygon points="12,12 0.20,12.00 9.69,11.04" fill="#a8884a"/><polygon points="12,12 9.69,11.04 6.77,6.77" fill="#f5e7bb"/><polygon points="12,12 6.77,6.77 11.04,9.69" fill="#a8884a"/></g><circle cx="12" cy="12" r="1.25" fill="#fff8e2" stroke="#8c7445" stroke-width=".3"/><circle cx="11.6" cy="11.6" r=".4" fill="#fff"/></svg>';
+  // gold stars cut from the references, falling slowly and turning
+  function starImg(i) {
+    const names = ['star-plain', 'star-spiral', 'star-big'];
+    return `<img src="assets/tarot/${names[i % names.length]}.webp" alt="" draggable="false">`;
+  }
   let fallTimer = 0;
   function starfall() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let fall = $('.view-fall', vd);
     if (!fall) { fall = document.createElement('div'); fall.className = 'view-fall'; fall.setAttribute('aria-hidden', 'true'); vd.append(fall); }
-    fall.innerHTML = Array.from({ length: 11 }, (_, i) => {
-      const x = 4 + Math.random() * 92, s = 22 + Math.random() * (i % 3 ? 26 : 46);
-      const fy = 55 + Math.random() * 50, sx = (Math.random() - 0.5) * 160, rot = (Math.random() - 0.5) * 140;
-      const d = 5 + Math.random() * 3.5, w = Math.random() * 1.8, wob = 1.8 + Math.random() * 1.6;
-      return `<i style="left:${x.toFixed(1)}%;width:${s.toFixed(0)}px;--fy:${fy.toFixed(0)}vh;--sx:${sx.toFixed(0)}px;--rot:${rot.toFixed(0)}deg;--d:${d.toFixed(2)}s;--w:${w.toFixed(2)}s;--wob:${wob.toFixed(2)}s">${BRASS}</i>`;
+    fall.innerHTML = Array.from({ length: 9 }, (_, i) => {
+      const x = 3 + Math.random() * 94, s = 40 + Math.random() * (i % 3 ? 40 : 75);
+      const fy = 60 + Math.random() * 50, sx = (Math.random() - 0.5) * 160, rot = (Math.random() - 0.5) * 120;
+      const d = 5.5 + Math.random() * 3.5, w = Math.random() * 2, wob = 2 + Math.random() * 1.8;
+      return `<i style="left:${x.toFixed(1)}%;width:${s.toFixed(0)}px;--fy:${fy.toFixed(0)}vh;--sx:${sx.toFixed(0)}px;--rot:${rot.toFixed(0)}deg;--d:${d.toFixed(2)}s;--w:${w.toFixed(2)}s;--wob:${wob.toFixed(2)}s">${starImg(i)}</i>`;
     }).join('');
     clearTimeout(fallTimer);
     fallTimer = setTimeout(() => { fall.innerHTML = ''; }, 9000);
