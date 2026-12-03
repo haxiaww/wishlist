@@ -574,33 +574,12 @@ dialog .dialog-actions {
 }
 
 /* cards: the framed portrait glows, the plaque warms like candlelight */
-.card:hover .hang { filter: drop-shadow(0 0 16px rgba(201, 167, 232, .35)) drop-shadow(0 12px 14px rgba(0, 0, 0, .6)); }
+.card:hover .hang { filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .7)) drop-shadow(0 0 14px rgba(60, 20, 90, .45)); }
 .plaque { transition: box-shadow .6s; }
 .card:hover .plaque { box-shadow: 0 0 0 1px rgba(201, 167, 232, .22), 0 0 26px rgba(122, 79, 163, .45), 0 8px 18px rgba(0, 0, 0, .45); }
-/* ---------- the enchanted mirror: hovering a photo ----------
-   the photo rests dim behind old glass; on hover it surfaces from the dark, moonlight sweeps
-   across the glass, the edges sink into candle-shadow, mist curls up and two glints flash */
-.pic img { filter: brightness(.84) saturate(.82) contrast(1.04); transition: filter .5s ease; }
-.card:hover .pic img { filter: brightness(1.04) saturate(1.06) contrast(1.06); }
-.pic::before, .pic::after, .pic .glass { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
-/* candle-shadow vignette + a lilac flame-glow above + mist at the foot of the glass */
-.pic::before {
-  z-index: 1; opacity: 0; transition: opacity .45s ease;
-  background:
-    radial-gradient(70% 34% at 50% 0%, rgba(214, 190, 240, .22), transparent 70%),
-    radial-gradient(closest-side, transparent 58%, rgba(10, 3, 16, .72) 100%),
-    radial-gradient(40% 18% at 30% 100%, rgba(225, 210, 245, .22), transparent 70%),
-    radial-gradient(46% 20% at 72% 104%, rgba(200, 180, 235, .2), transparent 70%);
-  background-repeat: no-repeat;
-}
-.card:hover .pic::before { opacity: 1; animation: candle 3.2s ease-in-out infinite, mist 7s ease-in-out infinite; }
-@keyframes candle { 0%, 100% { filter: brightness(1); } 23% { filter: brightness(1.18); } 31% { filter: brightness(.92); } 58% { filter: brightness(1.1); } 71% { filter: brightness(.96); } }
-@keyframes mist {
-  0%, 100% { background-position: 50% 0, 50% 50%, 30% 100%, 72% 104%; }
-  50% { background-position: 50% 0, 50% 50%, 38% 82%, 64% 86%; }
-}
-/* a framed wish under a lamp: on hover the frame turns a few degrees toward the pointer and the light
-   drifts slowly across the old glass and over the carved frame, like tilting a real frame in candlelight */
+/* the photo sits deep in the frame, behind dark old glass: no shine, only depth.
+   on hover the frame tilts toward the pointer and the photo slides the other way (parallax),
+   while the frame's shadow on the glass shifts with it, like looking into a recessed mirror */
 @property --mx { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --my { syntax: "<number>"; inherits: true; initial-value: 0; }
 .hang {
@@ -608,38 +587,37 @@ dialog .dialog-actions {
   transform: perspective(900px) rotateY(calc(var(--mx) * 5deg)) rotateX(calc(var(--my) * -4deg));
   transition: --mx 1.6s cubic-bezier(.22, .61, .36, 1), --my 1.6s cubic-bezier(.22, .61, .36, 1), filter .45s;
 }
-/* the lamp's glow on the glass: wide and soft, it slides opposite to the tilt */
+.pic img {
+  filter: brightness(.78) saturate(.8) contrast(1.06);
+  transform: scale(1.1) translate(calc(var(--mx) * -3.5%), calc(var(--my) * -3.5%));
+  transition: filter 1.1s ease;
+}
+.card:hover .pic img, .view-art .pic img { filter: brightness(.9) saturate(.92) contrast(1.08); }
+.pic::before, .pic::after, .pic .glass { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+/* the recess: the frame's inner lip throws shadow onto the photo, heavier on the side the frame tilts away from */
+.pic::before {
+  z-index: 1;
+  box-shadow:
+    inset calc(var(--mx) * -12px) calc(8px + var(--my) * -12px) 26px rgba(6, 1, 12, .85),
+    inset 0 0 46px 6px rgba(10, 3, 18, .7);
+  background: radial-gradient(closest-side, transparent 55%, rgba(14, 4, 24, .5) 100%);
+}
+/* the glass itself: a dim smoky plum tint with a barely-there reflection drifting slowly with the tilt */
 .pic::after {
-  z-index: 2; opacity: 0; mix-blend-mode: screen; transition: opacity 1.1s ease;
+  z-index: 2; opacity: .7; transition: opacity 1.1s ease;
   background:
-    radial-gradient(60% 46% at calc(38% - var(--mx) * 26%) calc(30% - var(--my) * 22%), rgba(250, 242, 255, .26), rgba(226, 210, 250, .08) 55%, transparent 80%),
-    radial-gradient(closest-side, transparent 86%, rgba(226, 210, 250, .14) 95%, transparent 100%);
+    linear-gradient(125deg, transparent 30%, rgba(190, 160, 230, .07) 46%, rgba(190, 160, 230, .1) 50%, transparent 66%)
+      calc(50% + var(--mx) * 30%) calc(50% + var(--my) * 20%) / 220% 220% no-repeat,
+    linear-gradient(rgba(30, 10, 48, .18), rgba(12, 3, 22, .3));
 }
 .card:hover .pic::after, .view-art .pic::after { opacity: 1; }
-/* the curve of the glass catching the lamp, upper-left */
-.pic .glass::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
-  background: radial-gradient(ellipse 74% 82% at calc(60% + var(--mx) * 6%) calc(62% + var(--my) * 6%), transparent 72%, rgba(250, 244, 255, .3) 76%, transparent 81%);
-  -webkit-mask: linear-gradient(140deg, #000 14%, transparent 44%); mask: linear-gradient(140deg, #000 14%, transparent 44%);
-  transition: opacity 1.1s ease;
-}
-.card:hover .pic .glass::before, .view-art .pic .glass::before { opacity: 1; }
-/* light running along the carving of the frame itself (masked to the frame's own shape) */
-.hang::after {
-  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; mix-blend-mode: screen;
-  background: linear-gradient(118deg, transparent 32%, rgba(240, 225, 255, .28) 48%, rgba(255, 250, 255, .4) 50%, rgba(240, 225, 255, .28) 52%, transparent 68%)
-    calc(50% - var(--mx) * 45%) calc(50% - var(--my) * 20%) / 260% 260% no-repeat;
-  -webkit-mask: url("../assets/bg/frame-baroque.webp") center / 100% 100% no-repeat; mask: url("../assets/bg/frame-baroque.webp") center / 100% 100% no-repeat;
-  transition: opacity 1.1s ease;
-}
-.card:hover .hang::after, .view-art .hang::after { opacity: 1; }
 /* two black glints flashing on the glass */
 .pic .glass { z-index: 3; }
 .pic .glass i { position: absolute; width: 26px; height: 26px; margin: -13px; opacity: 0; }
 .pic .glass i:nth-child(1) { left: 28%; top: 26%; }
 .pic .glass i:nth-child(2) { left: 70%; top: 62%; width: 18px; height: 18px; margin: -9px; }
 .pic .glass svg { display: block; width: 100%; height: 100%; overflow: visible; fill: #07030b;
-  filter: drop-shadow(0 0 2px rgba(240, 225, 255, .95)) drop-shadow(0 0 9px rgba(170, 120, 230, .9)); }
+  filter: drop-shadow(0 0 2px rgba(200, 175, 235, .5)) drop-shadow(0 0 8px rgba(110, 60, 160, .6)); }
 .card:hover .pic .glass i { animation: haze 2.8s ease-in-out infinite; }
 .card:hover .pic .glass i:nth-child(2) { animation-delay: -1.5s; animation-duration: 3.3s; }
 
@@ -792,54 +770,10 @@ body.readonly .icon { cursor: var(--cur-hover); }
 #passForm input[type="password"]:focus { outline: none; border-bottom-color: var(--lilac); box-shadow: 0 6px 14px -8px rgba(201, 167, 232, .6); }
 .pass-err { min-height: 1.2em; margin: 4px 0 0; font-family: var(--f-hand); font-size: 1.1rem; color: #e9a6c8; }
 
-/* ---------- velvet pop-ups: crushed plum velvet, piped edge, embroidered thread + glass beads ---------- */
+/* glass beads on the corner vines are hidden; children of a pop-up stack above its decorations */
 .corner .beads { display: none; }
-dialog .frame {
-  border-radius: 18px; border: 0; outline: 0;
-  background:
-    radial-gradient(90% 55% at 50% 0%, rgba(214, 190, 240, .1), transparent 70%),
-    radial-gradient(130% 100% at 50% 50%, transparent 35%, rgba(8, 2, 14, .6) 100%),
-    linear-gradient(rgba(16, 5, 28, .5), rgba(16, 5, 28, .5)),
-    url("../assets/bg/velvet.webp") 0 0 / 640px 640px repeat #2a1240;
-  /* a soft lilac cord sewn around the edge, then the shadow it casts */
-  box-shadow:
-    inset 0 0 0 2px #2a1240, inset 0 0 0 4.5px #b693d9, inset 0 0 0 5.5px rgba(255, 240, 255, .35),
-    inset 0 0 0 7px rgba(14, 6, 20, .55), inset 0 0 22px 8px rgba(8, 2, 14, .5),
-    0 0 0 1px rgba(14, 6, 20, .8), 0 26px 70px rgba(0, 0, 0, .75);
-}
-/* embroidered corner vines: lilac thread with stitch marks and glass beads */
-dialog .corner { color: #c7a9e6; filter: drop-shadow(0 1px 0 rgba(8, 2, 14, .8)) drop-shadow(0 0 3px rgba(201, 167, 232, .25)); }
-dialog .corner { width: 150px; height: 150px; }
-dialog .corner.tl { left: 6px; top: 6px; } dialog .corner.tr { right: 6px; top: 6px; }
-dialog .corner.bl { left: 6px; bottom: 6px; } dialog .corner.br { right: 6px; bottom: 6px; }
-dialog .corner g[fill="none"] path { stroke-dasharray: 3.2 1.1; }
-dialog .corner .beads { display: inline; }
-dialog .corner .bead.a { fill: #8e5cc8; stroke: rgba(230, 210, 255, .55); stroke-width: .5; }
-dialog .corner .bead.c { fill: rgba(225, 215, 245, .55); stroke: rgba(255, 255, 255, .7); stroke-width: .5; }
-dialog .corner .glint { fill: #fff; opacity: .9; }
-/* embroidered title: satin-stitch thread, raised off the velvet */
-dialog .frame h2 {
-  background: repeating-linear-gradient(62deg, #efe2fb 0 1.2px, #c4a4e4 1.2px 2.2px, #dcc8f3 2.2px 3px);
-  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
-  filter: drop-shadow(0 1px 0 rgba(255, 245, 255, .25)) drop-shadow(0 2px 1.5px rgba(5, 1, 10, .85));
-}
-dialog .frame h2::after { filter: none; }
-dialog .frame .sub { color: #c9addf; }
-/* a crescent, a constellation and a few stars sewn faintly into the velvet */
-dialog .frame::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; border-radius: inherit; opacity: .55;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M38 8A22 22 0 1 0 38 52A17 17 0 1 1 38 8Z' fill='none' stroke='%23d9c6f0' stroke-width='1.6' stroke-dasharray='2.4 1'/%3E%3C/svg%3E") right 64px top 58px / 34px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cg fill='none' stroke='%23c9addf' stroke-width='.8' stroke-dasharray='2 1.4'%3E%3Cpath d='M6 40L24 30L38 34L52 20L70 24L84 10M52 20L58 42L76 46'/%3E%3C/g%3E%3Cg fill='%23efe4fb'%3E%3Ccircle cx='6' cy='40' r='1.4'/%3E%3Ccircle cx='24' cy='30' r='1.2'/%3E%3Ccircle cx='38' cy='34' r='1.4'/%3E%3Ccircle cx='52' cy='20' r='1.6'/%3E%3Ccircle cx='70' cy='24' r='1.2'/%3E%3Ccircle cx='84' cy='10' r='1.5'/%3E%3Ccircle cx='58' cy='42' r='1.2'/%3E%3Ccircle cx='76' cy='46' r='1.4'/%3E%3C/g%3E%3C/svg%3E") left 58px bottom 70px / 110px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2V18M2 10H18M4.5 4.5L15.5 15.5M15.5 4.5L4.5 15.5' stroke='%23e6d8f6' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") left 90px top 70px / 10px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2V18M2 10H18M4.5 4.5L15.5 15.5M15.5 4.5L4.5 15.5' stroke='%23e6d8f6' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") right 110px bottom 92px / 8px no-repeat;
-}
 dialog .frame > * { position: relative; z-index: 1; }
 dialog .frame > .dialog-actions { position: sticky; }
-dialog .frame input[type="text"], dialog .frame textarea, #passForm input[type="password"] { background: rgba(10, 3, 18, .45); }
-dialog .frame > .dialog-actions { background: linear-gradient(180deg, rgba(26, 9, 42, 0), rgba(26, 9, 42, .85) 40%, rgba(22, 7, 36, .92)); border-radius: 0 0 16px 16px; }
-#listForm > .dialog-actions { background: none; }
-dialog.ask .frame::before { display: none; }
 
 /* ---------- lace on the velvet pop-ups (LOOK.hem) ---------- */
 dialog::before, dialog::after { content: none; position: absolute; pointer-events: none;

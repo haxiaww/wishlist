@@ -882,7 +882,7 @@
     shade: ['fairy', 'dahlia', 'grave', 'none', 'castle', 'raven', 'raven-ink', 'cat', 'catbranch', 'bat', 'flowers', 'gears', 'moonwindow',
       'clockhands', 'butterfly-pale', 'star-north', 'star-compass', 'star-damask'],
     flutter: ['none', 'lace', 'plum', 'blue'],
-    hem: ['hang', 'trim', 'petticoat', 'both', 'none'], // lace on the velvet pop-ups
+    hem: ['none', 'hang', 'trim', 'petticoat', 'both'], // lace on the velvet pop-ups
     view: ['tarot', 'spread', 'mirror', 'y2k', 'velvet'], // an opened wish
     card: ['oval', 'moons', 'gothic', 'engraved'], // the tarot card's face
   };
