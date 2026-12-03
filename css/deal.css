@@ -221,16 +221,14 @@ body[data-view="tarot"] #wishView[open] .view-summon { display: block; position:
 97.50%{opacity:0.00;transform:translate(128.0%,0.0%) rotate(8.00deg) scale(0.740)}
 100.00%{opacity:0.00;transform:translate(128.0%,0.0%) rotate(8.00deg) scale(0.740)}
 }
-/* a shimmer of lilac light sweeps across the backs, one card after another */
-.view-summon .s-card::after, body[data-view="tarot"] #wishView[open] .view-back::after {
+/* a shimmer of lilac light sweeps across the chosen card only, just before the other two slip away */
+body[data-view="tarot"] #wishView[open] .view-back { overflow: hidden; }
+body[data-view="tarot"] #wishView[open] .view-back::after {
   content: ""; position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: screen; border-radius: inherit;
   background: linear-gradient(105deg, transparent 38%, rgba(236, 222, 255, .5) 47%, rgba(255, 246, 225, .28) 50%, transparent 60%);
   animation: shimmer var(--deal) linear both;
 }
-body[data-view="tarot"] #wishView[open] .view-back { overflow: hidden; }
-.s-card.l::after { --sh: 0; } body[data-view="tarot"] #wishView[open] .view-back::after { --sh: .05; } .s-card.r::after { --sh: .1; }
-@keyframes shimmer { 0%, 10% { transform: translateX(-70%); opacity: 0; } 12% { opacity: 1; } 30% { transform: translateX(70%); opacity: 1; } 32%, 100% { transform: translateX(70%); opacity: 0; } }
-.s-card.r::after { animation-delay: .12s; } body[data-view="tarot"] #wishView[open] .view-back::after { animation-delay: .06s; }
+@keyframes shimmer { 0%, 16% { transform: translateX(-70%); opacity: 0; } 18% { opacity: 1; } 36% { transform: translateX(70%); opacity: 1; } 38%, 100% { transform: translateX(70%); opacity: 0; } }
 /* little stars wink on and off around the spread */
 .view-summon .s-tw { position: absolute; width: 22px; height: 22px; margin: -11px; opacity: 0; filter: drop-shadow(0 0 5px #fff1c9) drop-shadow(0 0 10px rgba(244, 214, 140, .7));
   animation: twinkle var(--deal) linear both; }
