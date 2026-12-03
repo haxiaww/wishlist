@@ -490,7 +490,7 @@
 
   /* ---------- a wish, opened ---------- */
   const vd = $('#wishView');
-  vd.insertAdjacentHTML('beforeend', '<div class="view-back" aria-hidden="true"></div>');
+  vd.insertAdjacentHTML('beforeend', `<div class="view-back" aria-hidden="true"><i class="b-glint">${GLINT}</i><i class="b-glint">${GLINT}</i></div>`);
   $('.frame', vd).insertAdjacentHTML('beforeend', `<div class="view-garland" aria-hidden="true">
       <svg viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M-8 20 C 60 78, 130 92, 200 64 S 330 30, 408 74" fill="none" stroke="#5a4426" stroke-width="2" stroke-linecap="round"/>
         <path d="M-8 20 C 60 78, 130 92, 200 64 S 330 30, 408 74" fill="none" stroke="rgba(230,205,150,.35)" stroke-width=".6" transform="translate(0,-.8)"/></svg>
