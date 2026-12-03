@@ -1088,24 +1088,7 @@ body[data-view="tarot"] #wishView .frame::before {
 #wishView[open]::backdrop { animation: dim .9s ease both; }
 @keyframes dim { from { opacity: 0; } }
 #wishView .frame { backface-visibility: hidden; }
-#wishView[open] .frame { animation: dealfront 1.6s both; }
-#wishView[open] .view-back { animation: dealback 1.6s both; }
-/* conjured: the card condenses face down out of a lilac haze, rests a breath, then turns over in one smooth motion */
-@keyframes dealfront {
-  0% { opacity: 0; filter: blur(9px) brightness(1.7); transform: perspective(1600px) translateY(26px) scale(.9) rotateY(180deg); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-  38% { opacity: 1; filter: blur(0) brightness(1); transform: perspective(1600px) translateY(0) scale(1) rotateY(180deg); }
-  46% { filter: blur(0) brightness(1); transform: perspective(1600px) translateY(0) scale(1) rotateY(180deg); animation-timing-function: cubic-bezier(.6, 0, .3, 1); }
-  74% { filter: blur(0) brightness(1.18); transform: perspective(1600px) translateY(-8px) scale(1.035) rotateY(90deg); animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
-  100% { opacity: 1; filter: none; transform: perspective(1600px) translateY(0) scale(1) rotateY(0deg); }
-}
-@keyframes dealback {
-  0% { opacity: 0; filter: blur(9px) brightness(1.7); transform: perspective(1600px) translateY(26px) scale(.9) rotateY(0deg); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-  38% { opacity: 1; filter: blur(0) brightness(1); transform: perspective(1600px) translateY(0) scale(1) rotateY(0deg); }
-  46% { filter: blur(0) brightness(1); transform: perspective(1600px) translateY(0) scale(1) rotateY(0deg); animation-timing-function: cubic-bezier(.6, 0, .3, 1); }
-  74% { filter: blur(0) brightness(1.18); transform: perspective(1600px) translateY(-8px) scale(1.035) rotateY(-90deg); animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
-  100% { opacity: 1; filter: none; transform: perspective(1600px) translateY(0) scale(1) rotateY(-180deg); }
-}
-#wishView[open] .view-actions, #wishView[open] .frame > .view-x { animation: settle .6s ease 1.55s both; }
+#wishView[open] .view-actions, #wishView[open] .frame > .view-x { animation: settle .6s ease calc(var(--deal, 1.6s) - .15s) both; }
 @keyframes settle { from { opacity: 0; transform: translateY(-6px); } }
 .view-back { display: none; }
 body[data-view="tarot"] .view-back {
@@ -1194,8 +1177,15 @@ body[data-view="tarot"] #wishView.dealt .frame {
 body[data-view="tarot"] #wishView .frame::after {
   content: ""; position: absolute; inset: 0; z-index: 8; border-radius: inherit; pointer-events: none; opacity: 0; mix-blend-mode: screen;
   transition: opacity 1.4s ease;
-  background: radial-gradient(75% 55% at calc(40% - var(--mx) * 30%) calc(30% - var(--my) * 25%), rgba(225, 210, 250, .08), transparent 70%);
+  background:
+    radial-gradient(55% 40% at calc(40% - var(--mx) * 34%) calc(30% - var(--my) * 28%), rgba(240, 228, 255, .26), rgba(201, 167, 232, .08) 45%, transparent 72%),
+    linear-gradient(118deg, transparent calc(28% - var(--mx) * 30%), rgba(236, 222, 255, .13) calc(40% - var(--mx) * 30%), rgba(255, 246, 225, .07) calc(44% - var(--mx) * 30%), transparent calc(56% - var(--mx) * 30%));
 }
+/* a soft lilac halo around the card while the pointer is on it */
+body[data-view="tarot"] #wishView.dealt .frame { transition: --mx 1.6s cubic-bezier(.22, .61, .36, 1), --my 1.6s cubic-bezier(.22, .61, .36, 1), filter 1s ease; }
+body[data-view="tarot"] #wishView.dealt .frame:hover { filter: drop-shadow(0 0 14px rgba(201, 167, 232, .38)) brightness(1.06); }
+/* sit the card a little lower on the page */
+body[data-view="tarot"] #wishView { translate: 0 26px; }
 body[data-view="tarot"] #wishView.dealt .frame:hover::after { opacity: 1; }
 
 /* ---------- gold stars: no more small drawn stars on the card ---------- */
@@ -1208,7 +1198,7 @@ body[data-view="tarot"] .view-garland {
 body[data-view="tarot"] .view-garland svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 body[data-view="tarot"] .view-garland i { position: absolute; transform: translate(-50%, -50%); }
 body[data-view="tarot"] .view-garland img { display: block; width: 100%; transform-origin: 50% 50%; animation: wobble var(--wob) ease-in-out infinite alternate; }
-#wishView[open] .view-garland { animation: garland 1s cubic-bezier(.2, .8, .3, 1) 1.35s both; }
+#wishView[open] .view-garland { animation: garland 1s cubic-bezier(.2, .8, .3, 1) calc(var(--deal, 1.6s) - .35s) both; }
 @keyframes garland { from { opacity: 0; transform: translateY(-26px); } }
 
 /* ---------- ornate oval and engraved cards: the face is only the card; the words sit underneath ---------- */
@@ -1237,7 +1227,7 @@ body[data-view="tarot"][data-card="oval"] .view-meta .price:not(:empty)::after, 
 body[data-view="tarot"][data-card="oval"] .view-note, body[data-view="tarot"][data-card="engraved"] .view-note { font-size: 1.1rem; max-width: 300px; -webkit-line-clamp: 2; }
 body[data-view="tarot"][data-card="oval"] .view-actions, body[data-view="tarot"][data-card="engraved"] .view-actions { position: static; margin-top: 6px; }
 body[data-view="tarot"][data-card="oval"] .view-swash, body[data-view="tarot"][data-card="engraved"] .view-swash { display: block; width: 150px; height: 18px; margin: -2px 0; }
-#wishView[open] .view-info { animation: settle .7s ease 1.45s both; }
+#wishView[open] .view-info { animation: settle .7s ease calc(var(--deal, 1.6s) - .25s) both; }
 body:not([data-view="tarot"]) #wishView[open] .view-info, body[data-view="tarot"]:not([data-card="oval"]):not([data-card="engraved"]) #wishView[open] .view-info { animation: none; }
 body[data-view="tarot"] .frame > .view-x { top: 46px; }
 
