@@ -7,8 +7,7 @@ deploy/
 .DS_Store
 Thumbs.db
 node_modules/
-.netlify/
-# local secrets (the real passcode lives in Netlify settings)
+# local secrets (the real passcode lives in Vercel settings)
 .env
 .env.*
 .vercel/

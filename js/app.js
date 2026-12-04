@@ -82,7 +82,7 @@
   const getWish = (id) => state.wishes.find((w) => w.id === id);
 
   /* ---------- where the wishlist lives ----------
-     online  (on Netlify): one shared wishlist for everyone, read-only until unlocked with the passcode
+     online  (on Vercel): one shared wishlist for everyone, read-only until unlocked with the passcode
      local   (no server, e.g. a plain localhost preview): saved in this browser only, always editable */
   let mode = 'local';
   let onlineEmpty = false; // true until the shared wishlist has been saved once
@@ -1134,7 +1134,7 @@
   }
 
   async function boot() {
-    // online if the server function (Vercel api/ or Netlify) answers; otherwise this is a plain local preview
+    // online if the server function (Vercel api/) answers; otherwise this is a plain local preview
     let remote;
     try {
       const r = await fetch('/api/wishes', { cache: 'no-store' });

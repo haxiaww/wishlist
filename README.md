@@ -11,30 +11,25 @@ A whimsigoth wishlist desktop. Plain HTML/CSS/JS, so there's nothing to build or
 - **✎ edit** in a window's title bar renames the wishlist, changes its icon, or deletes it.
 
 ## Where your wishes are saved
-**Online (on Netlify):** one shared wishlist, stored in Netlify Blobs by the functions in `netlify/functions/`.
+**Online (on Vercel):** one shared wishlist, stored in Vercel Blob by the functions in `api/`.
 Everyone who opens the site sees it **read-only**. To edit, click the tiny key in the bottom-left corner and enter your passcode.
-The passcode is the `WISH_PASSCODE` environment variable in Netlify (Site configuration → Environment variables). Change it there any time.
+The passcode is the `WISH_PASSCODE` environment variable in Vercel (Settings → Environment Variables). Change it there any time.
 Photos are uploaded to `/api/img`; the wishlist itself stores only their links.
 
 **Local preview (plain `python -m http.server`):** there is no server function, so it falls back to saving in that browser only, always editable.
 The first time you unlock online, if this browser has wishes saved from before, it offers to put them online.
 
-## Put it online (Netlify + GitHub)
-This folder is a git repo connected to GitHub. Netlify deploys it automatically: push a commit and the live site updates in under a minute.
-`netlify.toml` tells Netlify there is no build step; it serves the repo root as-is.
-`references/` and `previews/` are git-ignored, so they stay on this computer and never go online.
-
 ## Put it online (Vercel + GitHub)
-Same site, with the server functions in `api/` storing everything in **Vercel Blob** instead.
+This folder is a git repo connected to GitHub. Vercel deploys it automatically: push a commit and the live site updates in about a minute.
+There is no build step; `vercel.json` only sets the region and how long `assets/` are cached.
+`references/` and `previews/` are git-ignored, so they stay on this computer and never go online.
 1. In the Vercel project: **Storage → Create → Blob**, choose **Private**, and connect it to the project with **Development** ticked too, alongside Production and Preview (the copy script runs as Development).
 2. **Settings → Environment Variables:** add `WISH_PASSCODE`, then redeploy so it takes effect.
-3. Copy the wishes and photos over from Netlify, once:
+3. To run scripts against the live store (e.g. `scripts/upload-local.mjs`), pull its credentials once:
    ```
    npm install
    npx vercel link
    npx vercel env pull .env.local --environment=production
-   node --env-file=.env.local scripts/copy-from-netlify.mjs           # dry run
-   node --env-file=.env.local scripts/copy-from-netlify.mjs --write   # copies
    ```
    `.env.local` holds the store's secret token: it is git-ignored, never commit it.
 

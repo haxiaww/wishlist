@@ -2,9 +2,8 @@
   "name": "wishlist",
   "private": true,
   "type": "module",
-  "description": "Whimsigoth wishlist. Static site + two server functions backed by blob storage: api/ (Vercel Blob) and netlify/functions (Netlify Blobs).",
+  "description": "Whimsigoth wishlist. Static site + two server functions in api/ backed by Vercel Blob.",
   "dependencies": {
-    "@netlify/blobs": "^11.1.0",
     "@vercel/blob": "^2.9.0"
   }
 }
