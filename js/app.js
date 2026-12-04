@@ -143,6 +143,13 @@
     const j = r ? await r.json().catch(() => ({})) : {};
     throw new Error(j.error || 'could not reach the server');
   }
+  async function recheckPass(code, tries = 3) {
+    const r = await api('/api/wishes', { method: 'POST' }).catch(() => null);
+    if (passcode !== code) return; // locked or changed meanwhile
+    if (r && r.ok) { bringLocalOnline(); return; }
+    if (r && r.status === 401) { lock(); toast('the passcode was changed ☾ unlock again with the new one'); return; }
+    if (tries > 1) setTimeout(() => recheckPass(code, tries - 1), 4000); // server hiccup: keep it, try again
+  }
   function lock() {
     passcode = '';
     localStorage.removeItem('wg:pass');
@@ -1081,8 +1088,10 @@
       mode = 'online';
       onlineEmpty = !remote.state;
       state = remote.state ? normalise(remote.state) : DEFAULT();
+      // the passcode is asked for once per browser: trust the saved one right away and check it in the background,
+      // forgetting it only if the server says it is wrong (a slow start or a network blip must not lock you out)
       const kept = localStorage.getItem('wg:pass');
-      if (kept) { await tryUnlock(kept).catch(() => localStorage.removeItem('wg:pass')); if (passcode) bringLocalOnline(); }
+      if (kept) { passcode = kept; setTimeout(() => recheckPass(kept)); }
     } else {
       const saved = await Store.get('state').catch(() => null);
       state = saved ? normalise(saved) : DEFAULT();
