@@ -24,6 +24,22 @@ This folder is a git repo connected to GitHub. Netlify deploys it automatically:
 `netlify.toml` tells Netlify there is no build step; it serves the repo root as-is.
 `references/` and `previews/` are git-ignored, so they stay on this computer and never go online.
 
+## Put it online (Vercel + GitHub)
+Same site, with the server functions in `api/` storing everything in **Vercel Blob** instead.
+1. In the Vercel project: **Storage → Create → Blob**, choose **Private**, and connect it to the project (Vercel adds `BLOB_READ_WRITE_TOKEN` itself).
+2. **Settings → Environment Variables:** add `WISH_PASSCODE`, then redeploy so it takes effect.
+3. Copy the wishes and photos over from Netlify, once:
+   ```
+   npm install
+   npx vercel link
+   npx vercel env pull .env.local
+   node --env-file=.env.local scripts/copy-from-netlify.mjs           # dry run
+   node --env-file=.env.local scripts/copy-from-netlify.mjs --write   # copies
+   ```
+   `.env.local` holds the store's secret token: it is git-ignored, never commit it.
+
+If the Blob store was created **Public** instead, add `WISH_BLOB_ACCESS=public` to the environment variables (and to `.env.local`).
+
 ## Fonts
 Titles and labels use **Mountains of Christmas** (Google Fonts), picked to look like hand-painted "Metal Fairy Wings" lettering.
 Handwritten notes use **Pretty on the Inside** if you add it (dafont), otherwise Princess Sofia.

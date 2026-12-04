@@ -1071,7 +1071,7 @@
   }
 
   async function boot() {
-    // online if the Netlify function answers; otherwise this is a plain local preview
+    // online if the server function (Vercel api/ or Netlify) answers; otherwise this is a plain local preview
     let remote;
     try {
       const r = await fetch('/api/wishes', { cache: 'no-store' });
