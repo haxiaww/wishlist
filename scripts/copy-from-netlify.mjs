@@ -3,7 +3,7 @@
 //   node --env-file=.env.local scripts/copy-from-netlify.mjs            (dry run: shows what it would copy)
 //   node --env-file=.env.local scripts/copy-from-netlify.mjs --write    (copies)
 //
-// .env.local comes from `npx vercel env pull .env.local` (it holds BLOB_READ_WRITE_TOKEN; never commit it).
+// .env.local comes from `npx vercel env pull .env.local --environment=production` (it holds the store credentials; never commit it).
 // Options: --from=https://other-site.netlify.app   --force (replace a wishlist that's already on Vercel)
 // Photos keep their content-hash keys, so the wishlist's /api/img?k=… links work unchanged.
 import { get, head, put } from '@vercel/blob';
@@ -14,8 +14,9 @@ const flag = (n) => args.includes(`--${n}`);
 const FROM = (args.find((a) => a.startsWith('--from=')) || '--from=https://wishlish.netlify.app').slice(7).replace(/\/$/, '');
 const WRITE = flag('write');
 
-if (!process.env.BLOB_READ_WRITE_TOKEN) {
-  console.error('BLOB_READ_WRITE_TOKEN is missing: run `npx vercel env pull .env.local`, then use node --env-file=.env.local');
+// either a classic read-write token, or the store id (newer stores: the SDK signs in with Vercel's OIDC token)
+if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
+  console.error('no Blob store credentials: run `npx vercel env pull .env.local --environment=production`, then use node --env-file=.env.local');
   process.exit(1);
 }
 

@@ -26,13 +26,13 @@ This folder is a git repo connected to GitHub. Netlify deploys it automatically:
 
 ## Put it online (Vercel + GitHub)
 Same site, with the server functions in `api/` storing everything in **Vercel Blob** instead.
-1. In the Vercel project: **Storage → Create → Blob**, choose **Private**, and connect it to the project (Vercel adds `BLOB_READ_WRITE_TOKEN` itself).
+1. In the Vercel project: **Storage → Create → Blob**, choose **Private**, and connect it to the project with **Development** ticked too, alongside Production and Preview (the copy script runs as Development).
 2. **Settings → Environment Variables:** add `WISH_PASSCODE`, then redeploy so it takes effect.
 3. Copy the wishes and photos over from Netlify, once:
    ```
    npm install
    npx vercel link
-   npx vercel env pull .env.local
+   npx vercel env pull .env.local --environment=production
    node --env-file=.env.local scripts/copy-from-netlify.mjs           # dry run
    node --env-file=.env.local scripts/copy-from-netlify.mjs --write   # copies
    ```
