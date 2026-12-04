@@ -662,7 +662,7 @@ body[data-frame="engraved"] .bg-frame { display: block; border: solid; border-im
 body[data-frame="chalk"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/chalk.webp") 230 300 / 115px 150px / 0 space; }
 body[data-frame="roselace"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/roselace.webp") 300 / 120px / 0 round; }
 body[data-frame="spirals"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/spirals.webp") 400 / 120px / 0 round; }
-body[data-frame="lace"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/lace-soft.webp") 230 260 / 70px 80px / 0 round; }
+body[data-frame="lace"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/lace-seamless.webp") 230 260 / 70px 80px / 0 round; }
 body[data-frame="ribbon"] .bg-frame { display: block; border: solid; border-image: url("../assets/frames/ribbon.webp") 140 155 / 52px 58px / 0 round; }
 body[data-frame="engraved"], body[data-frame="chalk"], body[data-frame="roselace"], body[data-frame="spirals"] { --fpad: 56px; }
 body[data-frame="lace"], body[data-frame="ribbon"] { --fpad: 40px; }
