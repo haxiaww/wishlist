@@ -1167,6 +1167,14 @@
       const im = new Image(); im.decoding = 'async'; im.src = src; im.decode?.().catch(() => {}); warmed.push(im);
     });
     go(); // right away: in local mode they are already in memory, online they start downloading now
+    // and the frames: the photo frame every wish card hangs in, plus the tarot card's face and back for the
+    // current look (read from the styles, so it follows whichever card is chosen), so they never appear late
+    const urls = new Set([`assets/bg/${FRAMES.find((f) => f.src === 'frame-baroque').src}.webp`]);
+    for (const el of [$('.frame', vd), $('.view-back', vd)]) {
+      if (!el) continue;
+      for (const m of getComputedStyle(el).backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)) urls.add(m[1]);
+    }
+    urls.forEach((src) => { const im = new Image(); im.decoding = 'async'; im.src = src; im.decode?.().catch(() => {}); warmed.push(im); });
   }
 
   // the first time the shared wishlist is unlocked, carry over the layout (lists, icons,
