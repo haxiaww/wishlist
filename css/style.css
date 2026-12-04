@@ -1269,23 +1269,27 @@ body[data-view="tarot"] #wishView .chip.quiet:hover { color: #f0b8c8; border-col
 body[data-view="tarot"] #wishView .view-visit { padding: 7px 26px 8px; }
 
 /* ---------- the gold stars shine: a warm glow that breathes, and a glint flaring at their heart ---------- */
-body[data-view="tarot"] .view-garland i, .view-fall i { animation: starglow var(--tw, 3.4s) ease-in-out infinite; animation-delay: calc(var(--del, 0s) * -9); }
-.view-fall i { animation: starfall var(--d) cubic-bezier(.33, .5, .35, 1) var(--w) both, starglow 2.8s ease-in-out infinite; }
-@keyframes starglow {
-  0%, 100% { filter: brightness(1.05) drop-shadow(0 0 2.5px rgba(255, 226, 150, .6)) drop-shadow(0 0 8px rgba(255, 196, 100, .25)); }
-  50% { filter: brightness(1.18) drop-shadow(0 0 4px rgba(255, 236, 170, .8)) drop-shadow(0 0 14px rgba(255, 206, 120, .42)); }
-}
+/* the glow is painted into the star images (star-*-glow.webp: brightness 1.12 + the two gold drop-shadows), so no
+   filter is re-run on every moving star each frame; each image has a 27.7% margin of glow on every side, which
+   is pulled back here so the star keeps its size and place. The star breathes by fading gently (GPU only). */
+body[data-view="tarot"] .view-garland i, .view-fall i { filter: none; }
+.view-fall img.glowstar, body[data-view="tarot"] .view-garland img.glowstar { width: 155.4%; max-width: none; margin: -27.7%; }
+.view-fall i { animation: starfall var(--d) cubic-bezier(.33, .5, .35, 1) var(--w) both; }
+body[data-view="tarot"] .view-garland img { animation: wobble var(--wob) ease-in-out infinite alternate, starglow var(--tw, 3.4s) ease-in-out infinite calc(var(--del, 0s) * -9); }
+.view-fall img { animation: wobble var(--wob) ease-in-out infinite alternate, starglow 2.8s ease-in-out infinite; }
+@keyframes starglow { 0%, 100% { opacity: .84; } 50% { opacity: 1; } }
 body[data-view="tarot"] .view-garland i::after {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 130%; height: 130%; transform: translate(-50%, -50%) scale(.4) rotate(0deg); opacity: 0;
+  content: ""; position: absolute; left: 50%; top: 50%; width: 130%; height: 130%; transform: translate(-50%, -50%) scale(.4); opacity: 0;
   background:
     linear-gradient(transparent 48.5%, rgba(255, 248, 220, .95) 50%, transparent 51.5%),
     linear-gradient(90deg, transparent 48.5%, rgba(255, 248, 220, .95) 50%, transparent 51.5%),
     radial-gradient(closest-side, rgba(255, 250, 230, .9), rgba(255, 230, 160, .3) 30%, transparent 60%);
   -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 100%); mask: radial-gradient(closest-side, #000 20%, transparent 100%);
-  mix-blend-mode: screen; animation: glint var(--tw, 3.4s) ease-in-out infinite; animation-delay: calc(var(--del, 0s) * -9);
+  animation: glint var(--tw, 3.4s) ease-in-out infinite; animation-delay: calc(var(--del, 0s) * -9);
 }
-@keyframes glint { 0%, 70%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(0deg); } 82% { opacity: .8; transform: translate(-50%, -50%) scale(.9) rotate(20deg); } }
-@media (prefers-reduced-motion: reduce) { body[data-view="tarot"] .view-garland i, body[data-view="tarot"] .view-garland i::after { animation: none; } }
+/* the glint flares and fades but never turns: star glints always stay upright */
+@keyframes glint { 0%, 70%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 82% { opacity: .8; transform: translate(-50%, -50%) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { body[data-view="tarot"] .view-garland i, body[data-view="tarot"] .view-garland i::after, body[data-view="tarot"] .view-garland img { animation: none; } }
 @media (max-width: 640px) { body[data-view="tarot"] .view-actions { flex-wrap: wrap; white-space: normal; } body[data-view="tarot"] #wishView .chip, body[data-view="tarot"] #wishView .view-visit { letter-spacing: .1em; } }
 body[data-vine="trailing"] .corner { width: 168px; height: 168px; }
 
@@ -1308,3 +1312,7 @@ dialog .drop.transforming .drop-clear { display: none; }
 body[data-view="tarot"] #wishView .frame > .view-x { display: none; }
 /* the back wears the same edge as the face: a thin bone border with the ring just outside it */
 body[data-view="tarot"] .view-back { border: 1px solid var(--bone); outline: 1px solid rgba(243, 234, 216, .55); outline-offset: 5px; box-sizing: border-box; background-clip: padding-box; }
+
+/* while a pop-up is open the desktop behind it is dimmed and blurred: hold its animations still, so the blur
+   doesn't have to be redone every frame (the fairy's glitter is paused from app.js) */
+body:has(dialog[open]) :is(.sky, .sky *, .sky::before, .sky::after, .sky *::before, .sky *::after) { animation-play-state: paused !important; }

@@ -604,8 +604,56 @@
   // gold stars cut from the references, falling slowly and turning
   function starImg(i) {
     const names = ['star-plain', 'star-spiral', 'star-big'];
-    return `<img src="assets/tarot/${names[i % names.length]}.webp" alt="" draggable="false">`;
+    return `<img class="glowstar" src="assets/tarot/${names[i % names.length]}-glow.webp" alt="" draggable="false">`; // glow baked in
   }
+  // CSS animations whose keyframes use var() (each particle's own path) are recomputed on the main thread every
+  // frame and can't run on the compositor. bake() re-runs them through the Web Animations API with the variables
+  // filled in for that element, so they become plain transform/opacity animations the GPU plays by itself.
+  // The keyframes in style.css stay the single source of truth for how things move.
+  const kfCache = new Map();
+  function keyframesRule(name) {
+    if (kfCache.has(name)) return kfCache.get(name);
+    let found = null;
+    for (const sheet of document.styleSheets) {
+      let rules; try { rules = sheet.cssRules; } catch { continue; }
+      for (const r of rules) if (r.type === CSSRule.KEYFRAMES_RULE && r.name === name) found = r;
+    }
+    kfCache.set(name, found);
+    return found;
+  }
+  const secs = (t) => (t.endsWith('ms') ? parseFloat(t) : parseFloat(t) * 1000);
+  function bake(el) {
+    if (!el.animate) return;
+    const cs = getComputedStyle(el);
+    const names = cs.animationName.split(',').map((s) => s.trim());
+    const pick = (list, i) => { const a = list.split(/,(?![^(]*\))/).map((s) => s.trim()); return a[i % a.length]; };
+    const fill = (text) => text.replace(/var\((--[\w-]+)\s*(?:,\s*([^()]*))?\)/g, (_, v, d) => cs.getPropertyValue(v).trim() || (d || '0').trim());
+    let baked = false;
+    const left = names.map((name, i) => {
+      const rule = name !== 'none' && keyframesRule(name);
+      if (!rule || ![...rule.cssRules].some((k) => k.cssText.includes('var('))) return name;
+      const frames = [];
+      for (const k of rule.cssRules) {
+        const props = {};
+        for (const p of k.style) props[p.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = fill(k.style.getPropertyValue(p));
+        for (const key of k.keyText.split(',')) {
+          const t = key.trim();
+          frames.push({ offset: t === 'from' ? 0 : t === 'to' ? 1 : parseFloat(t) / 100, ...props });
+        }
+      }
+      frames.sort((a, b) => a.offset - b.offset);
+      const iter = pick(cs.animationIterationCount, i);
+      el.animate(frames, {
+        duration: secs(pick(cs.animationDuration, i)), delay: secs(pick(cs.animationDelay, i)),
+        iterations: iter === 'infinite' ? Infinity : +iter, direction: pick(cs.animationDirection, i),
+        easing: pick(cs.animationTimingFunction, i), fill: pick(cs.animationFillMode, i),
+      });
+      baked = true;
+      return 'none';
+    });
+    if (baked) el.style.animationName = left.join(', ');
+  }
+
   let fallTimer = 0;
   function starfall() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -619,6 +667,7 @@
       const d = 5.5 + Math.random() * 3.5, w = Math.random() * 2.6, wob = 2 + Math.random() * 1.8;
       return `<i style="left:${x.toFixed(1)}%;width:${s.toFixed(0)}px;--fy:${fy.toFixed(0)}vh;--sx:${sx.toFixed(0)}px;--rot:${rot.toFixed(0)}deg;--d:${d.toFixed(2)}s;--w:${w.toFixed(2)}s;--wob:${wob.toFixed(2)}s">${starImg(i)}</i>`;
     }).join('');
+    fall.querySelectorAll('i').forEach(bake);
     clearTimeout(fallTimer);
     fallTimer = setTimeout(() => { fall.innerHTML = ''; }, 9000);
   }
@@ -1040,6 +1089,13 @@
         const d = (9 + i * 1.7).toFixed(2), w = (-(i * 3.1)).toFixed(2), sway = 12 + i * 6;
         return `<i class="heart" style="--dx:${dx}px;--dy:${dy}px;--sw:${sway}px;--s:${s}px;--d:${d}s;--w:${w}s;--r:${(i % 2 ? 1 : -1) * (10 + i * 5)}deg"><svg viewBox="0 0 24 15"><path d="M12 14.6C5.2 11.4.4 8.4.4 4.6.4 2.1 2.6.4 5.3.4c2.9 0 5.2 1.6 6.7 3.6C13.5 2 15.8.4 18.7.4c2.7 0 4.9 1.7 4.9 4.2 0 3.8-4.8 6.8-11.6 10z"/></svg></i>`;
       }).join('');
+    $('.blow').querySelectorAll('i').forEach(bake);
+    // hold the glitter still while a pop-up covers the desktop (the CSS animations behind are paused in style.css)
+    const glitter = () => $('.blow').getAnimations({ subtree: true });
+    new MutationObserver(() => {
+      const covered = !!document.querySelector('dialog[open]');
+      glitter().forEach((a) => (covered ? a.pause() : a.play()));
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   }
   if (document.body.dataset.flutter !== 'none') {
     document.querySelectorAll('.flutter img').forEach((im) => { im.src = `assets/decor/bfly-${document.body.dataset.flutter}.webp`; });
