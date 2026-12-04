@@ -34,7 +34,7 @@
   }
 
   addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' || e.buttons) return; // none while dragging (a photo, an icon, a window): keeps drags smooth
     if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 22) return;
     last = { x: e.clientX, y: e.clientY };
     mote(e.clientX, e.clientY, Math.random() < 0.25 ? 'glint' : 'ash');

@@ -97,6 +97,16 @@
       k.title = passcode ? 'editing unlocked (click to lock)' : 'unlock editing'; k.classList.toggle('on', !!passcode); }
   }
 
+  // a click handler that ignores further clicks until it has finished (double-clicks, impatient re-clicks)
+  const once = (fn) => {
+    let running = false;
+    return async (...args) => {
+      if (running) return;
+      running = true;
+      try { return await fn(...args); } finally { running = false; }
+    };
+  };
+
   const api = (path, opts = {}) => fetch(path, {
     ...opts, headers: { ...(opts.headers || {}), ...(passcode ? { 'x-passcode': passcode } : {}) },
   });
@@ -112,17 +122,32 @@
     }
   }
 
-  let saveTimer = null, saving = Promise.resolve();
+  // Saves go out one at a time. Changes made while one is on its way are sent together in a single save after it
+  // (it always sends the latest wishlist), so quick clicks never pile up requests. A busy server gets two retries.
+  let saveTimer = null, saving = Promise.resolve(), pushQueued = false;
+  const retryable = (status) => status === 429 || status >= 500;
+  async function pushOnce() {
+    await uploadImages();
+    const r = await api('/api/wishes', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state }) });
+    if (r.status === 401) { lock(); throw Object.assign(new Error('the passcode no longer works'), { final: true }); }
+    if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => ({}))).error || r.statusText), { final: !retryable(r.status) });
+  }
   function pushOnline() {
+    if (pushQueued) return saving; // a save is already waiting to go: it will carry this change too
+    pushQueued = true;
     saving = saving.then(async () => {
-      try {
-        await uploadImages();
-        const r = await api('/api/wishes', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state }) });
-        if (r.status === 401) { lock(); throw new Error('the passcode no longer works'); }
-        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
-        onlineEmpty = false;
-        renderAll();
-      } catch (err) { toast('could not save ☹ ' + err.message); }
+      pushQueued = false;
+      for (let tries = 1; ; tries++) {
+        try {
+          await pushOnce();
+          onlineEmpty = false;
+          renderAll();
+          return;
+        } catch (err) {
+          if (err.final || tries >= 3) { toast('could not save ☹ ' + err.message); return; }
+          await new Promise((r) => setTimeout(r, 1500 * tries));
+        }
+      }
     });
     return saving;
   }
@@ -205,26 +230,6 @@
       img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('could not read that image')); };
       img.src = url;
     });
-  }
-
-  /* ---------- sky ---------- */
-  function paintSky() {
-    const sky = $('#sky');
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 11; i++) {
-      const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      el.setAttribute('viewBox', '0 0 20 20');
-      el.classList.add('star');
-      // thin four-point glint, like candlelight catching silver
-      el.innerHTML = '<path d="M10 0L10.9 9.1L20 10L10.9 10.9L10 20L9.1 10.9L0 10L9.1 9.1Z"/>';
-      el.style.left = (30 + rnd() * 66).toFixed(1) + '%';
-      el.style.top = (3 + rnd() * 70).toFixed(1) + '%';
-      el.style.setProperty('--s', (10 + rnd() * 16).toFixed(0) + 'px');
-      el.style.setProperty('--d', (7 + rnd() * 7).toFixed(1) + 's');
-      el.style.setProperty('--delay', (-rnd() * 12).toFixed(1) + 's');
-      sky.append(el);
-    }
   }
 
   /* ---------- desktop icons ---------- */
@@ -672,12 +677,12 @@
     fallTimer = setTimeout(() => { fall.innerHTML = ''; }, 9000);
   }
 
-  async function wishAct(wish, act) {
+  const wishAct = once(async (wish, act) => {
     if (act === 'edit') { vd.close(); openWishDialog(wish.listId, wish); }
     if (act === 'grant') {
       wish.granted = !wish.granted;
       wish.grantedAt = wish.granted ? Date.now() : null;
-      await save();
+      save();
       renderAll();
       if (vd.open) openWishView(wish.id);
       toast(wish.granted ? '✧ a wish came true ✧' : 'back on the wishlist ☾');
@@ -686,10 +691,10 @@
       vd.close();
       if (!(await ask(`banish “${wish.title}”?`, 'banish', 'keep it'))) return;
       state.wishes = state.wishes.filter((x) => x !== wish);
-      await save();
       renderAll();
+      save();
     }
-  }
+  });
 
   function renderAll() {
     openWins.forEach(renderWindow);
@@ -736,9 +741,16 @@
     endTf();
     paintCrop();
   }
-  function paintCrop() {
+  // at most one repaint per frame: a mouse can send several hundred moves a second
+  let cropRaf = 0, cropGeom = null;
+  function paintCrop(g) {
+    cropGeom = g || null;
+    if (!cropRaf) cropRaf = requestAnimationFrame(paintCropNow);
+  }
+  function paintCropNow() {
+    cropRaf = 0;
     $('#dropPreview').setAttribute('style', cropStyle(crop));
-    if (!$('#dropTf').hidden) placeTf();
+    if (!$('#dropTf').hidden) placeTf(cropGeom);
   }
   const newCrop = () => { crop = { x: 50, y: 50, z: 1 }; };
 
@@ -792,10 +804,16 @@
     const c = Math.max(hw / iw, hh / ih), W = iw * c * crop.z, H = ih * c * crop.z;
     return { hw, hh, W, H, L: crop.x / 100 * (hw - W), T: crop.y / 100 * (hh - H), ox: prev.offsetLeft, oy: prev.offsetTop };
   }
-  function placeTf() {
-    const g = geom();
+  function placeTf(g0) {
+    // while dragging, the oval's size is known from the drag's start: reuse it rather than re-measure the page
+    const g0w = g0 && { ...g0, ...sized(g0) };
+    const g = g0w || geom();
     if (!g) return;
     for (const el of [ghost, box]) Object.assign(el.style, { left: `${g.ox + g.L}px`, top: `${g.oy + g.T}px`, width: `${g.W}px`, height: `${g.H}px` });
+  }
+  function sized(g) {
+    const W = g.W / g.z * crop.z, H = g.H / g.z * crop.z;
+    return { W, H, L: crop.x / 100 * (g.hw - W), T: crop.y / 100 * (g.hh - H) };
   }
   // the offset that puts the photo's left (top) edge at L inside an oval of width hw, for a photo of width W
   const toPct = (L, hw, W) => (W - hw > 0.5 ? clamp(L / (hw - W), 0, 1) * 100 : 50);
@@ -828,7 +846,7 @@
       crop.x = toPct(clamp(g.L + g.W / 2 - W / 2, g.hw - W, 0), g.hw, W);
       crop.y = toPct(clamp(g.T + g.H / 2 - H / 2, g.hh - H, 0), g.hh, H);
     }
-    paintCrop();
+    paintCrop({ ...g, z: act.z });
   });
   const endAct = () => { act = null; };
   box.addEventListener('pointerup', endAct);
@@ -874,8 +892,8 @@
     if (item) { e.preventDefault(); takeWishFile(item.getAsFile()); }
   });
 
-  wf.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  wf.addEventListener('submit', (e) => { e.preventDefault(); submitWish(); });
+  const submitWish = once(async () => {
     const title = wf.title.value.trim();
     if (!title) { toast('give your wish a name ☾'); wf.title.focus(); return; }
     const data = {
@@ -890,7 +908,7 @@
     };
     if (editingWish) Object.assign(editingWish, data);
     else state.wishes.push({ id: uid(), created: Date.now(), granted: false, ...data });
-    await save();
+    save(); // in the background: the dialog closes at once, so there's nothing to click twice
     wd.close();
     renderAll();
     openWindow(data.listId, editingWish?.granted ? 'granted' : 'wanted');
@@ -934,8 +952,8 @@
     lf.name.focus();
   }
 
-  lf.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  lf.addEventListener('submit', (e) => { e.preventDefault(); submitList(); });
+  const submitList = once(async () => {
     const name = lf.name.value.trim();
     if (!name) { toast('name your wishlist ☾'); lf.name.focus(); return; }
     let id;
@@ -950,14 +968,14 @@
         tilt: Math.round(Math.random() * 8 - 4),
       });
     }
-    await save();
+    save();
     ld.close();
     renderDesktop();
     renderAll();
     if (!editingList) { toast('✧ a new wishlist appears ✧'); openWindow(id); }
   });
 
-  $('#banishList').addEventListener('click', async () => {
+  $('#banishList').addEventListener('click', once(async () => {
     const l = editingList;
     if (!l) return;
     const n = state.wishes.filter((w) => w.listId === l.id).length;
@@ -966,12 +984,12 @@
     if (!(await ask(msg, 'banish', 'keep it'))) return;
     state.lists = state.lists.filter((x) => x !== l);
     state.wishes = state.wishes.filter((w) => w.listId !== l.id);
-    await save();
+    save();
     const w = openWins.get(l.id);
     if (w) closeWin(w);
     renderDesktop();
     renderAll();
-  });
+  }));
 
   /* ---------- dialogs: decorate + close buttons ---------- */
   for (const d of $$('dialog')) addCorners(d);
@@ -1090,11 +1108,15 @@
         return `<i class="heart" style="--dx:${dx}px;--dy:${dy}px;--sw:${sway}px;--s:${s}px;--d:${d}s;--w:${w}s;--r:${(i % 2 ? 1 : -1) * (10 + i * 5)}deg"><svg viewBox="0 0 24 15"><path d="M12 14.6C5.2 11.4.4 8.4.4 4.6.4 2.1 2.6.4 5.3.4c2.9 0 5.2 1.6 6.7 3.6C13.5 2 15.8.4 18.7.4c2.7 0 4.9 1.7 4.9 4.2 0 3.8-4.8 6.8-11.6 10z"/></svg></i>`;
       }).join('');
     $('.blow').querySelectorAll('i').forEach(bake);
-    // hold the glitter still while a pop-up covers the desktop (the CSS animations behind are paused in style.css)
-    const glitter = () => $('.blow').getAnimations({ subtree: true });
+    // stop the glitter while a pop-up covers the desktop, and start it again after (the CSS animations behind are
+    // stopped in style.css); stopped rather than paused, so its layers go away while a photo is being edited
+    const glitter = $('.blow').getAnimations({ subtree: true });
+    let covered = false;
     new MutationObserver(() => {
-      const covered = !!document.querySelector('dialog[open]');
-      glitter().forEach((a) => (covered ? a.pause() : a.play()));
+      const now = !!document.querySelector('dialog[open]');
+      if (now === covered) return;
+      covered = now;
+      glitter.forEach((a) => (covered ? a.cancel() : a.play()));
     }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   }
   if (document.body.dataset.flutter !== 'none') {
@@ -1154,7 +1176,6 @@
       navigator.storage?.persist?.().catch(() => {});
     }
     applyAccess();
-    paintSky();
     renderDesktop();
     warmPhotos();
   }
@@ -1195,7 +1216,7 @@
 
   /* ---------- the little key: unlock / lock editing ---------- */
   const pd = $('#passDialog');
-  $('#keyBtn').addEventListener('click', async () => {
+  $('#keyBtn').addEventListener('click', once(async () => {
     if (passcode) {
       if (await ask('lock editing on this device? (visitors only ever see the read-only wishlist)', 'lock', 'keep unlocked')) { lock(); toast('locked ☾'); }
       return;
@@ -1203,9 +1224,9 @@
     $('#passForm').reset();
     $('#passErr').textContent = '';
     pd.showModal();
-  });
-  $('#passForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
+  }));
+  $('#passForm').addEventListener('submit', (e) => { e.preventDefault(); submitPass(); });
+  const submitPass = once(async () => {
     const code = $('#passForm').code.value;
     if (!code) return;
     if (mode === 'local') { pd.close(); toast('this is the local preview: the passcode works on the live site ☾'); return; }

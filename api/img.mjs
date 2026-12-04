@@ -1,9 +1,9 @@
 // Wish photos, stored by content hash in Vercel Blob.
 //   GET  /api/img?k=<sha256>          -> the image (anyone, cached forever: the key is the content)
 //   POST /api/img   body: data URL    -> { url }  (passcode only)
-import { get, put } from '@vercel/blob';
+import { get, head, put } from '@vercel/blob';
 import { createHash } from 'node:crypto';
-import { ACCESS, checkPass, imgPath, json, sleep } from './_lib/shared.mjs';
+import { ACCESS, checkPass, imgPath, json, sleep, writeFailed } from './_lib/shared.mjs';
 
 const TYPES = ['image/webp', 'image/png', 'image/jpeg', 'image/gif'];
 // Vercel caps a request body at 4.5 MB and the photo arrives as base64 (4/3 bigger), so ~3.2 MB of image
@@ -36,6 +36,11 @@ export async function POST(req) {
   const bytes = Buffer.from(m[2], 'base64');
   if (bytes.length > MAX_BYTES) return json({ error: 'image too large' }, 413);
   const k = createHash('sha256').update(bytes).digest('hex');
-  await put(imgPath(k), bytes, { access: ACCESS, allowOverwrite: true, addRandomSuffix: false, contentType: m[1] });
-  return json({ url: `/api/img?k=${k}` });
+  const url = `/api/img?k=${k}`;
+  // the same photo sent twice (a retry, a double-click) is already stored: don't write it again
+  if (await head(imgPath(k)).catch(() => null)) return json({ url });
+  try {
+    await put(imgPath(k), bytes, { access: ACCESS, allowOverwrite: true, addRandomSuffix: false, contentType: m[1] });
+  } catch (err) { return writeFailed(err); }
+  return json({ url });
 }

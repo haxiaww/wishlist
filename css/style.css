@@ -54,17 +54,6 @@ button { font: inherit; color: inherit; }
     url("../assets/bg/damask.webp") 0 0 / 422px 386px repeat #1e0c2c;
 }
 .sky { position: fixed; inset: var(--bar) 0 0 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.sky .star {
-  position: absolute; width: var(--s, 14px); height: var(--s, 14px);
-  fill: #ddd0ec; opacity: .2;
-  filter: drop-shadow(0 0 5px rgba(201, 167, 232, .8));
-  animation: flicker var(--d, 9s) linear infinite var(--delay, 0s);
-}
-/* uneven, candle-like flicker instead of a cheerful twinkle */
-@keyframes flicker {
-  0%, 100% { opacity: .12; } 18% { opacity: .55; } 21% { opacity: .25; } 24% { opacity: .7; }
-  48% { opacity: .35; } 62% { opacity: .8; } 66% { opacity: .3; } 84% { opacity: .5; }
-}
 /* slow fog drifting across the wallpaper */
 .sky::before, .sky::after {
   content: ""; position: absolute; inset: -20% -40%; pointer-events: none;
@@ -1313,6 +1302,11 @@ body[data-view="tarot"] #wishView .frame > .view-x { display: none; }
 /* the back wears the same edge as the face: a thin bone border with the ring just outside it */
 body[data-view="tarot"] .view-back { border: 1px solid var(--bone); outline: 1px solid rgba(243, 234, 216, .55); outline-offset: 5px; box-sizing: border-box; background-clip: padding-box; }
 
-/* while a pop-up is open the desktop behind it is dimmed and blurred: hold its animations still, so the blur
-   doesn't have to be redone every frame (the fairy's glitter is paused from app.js) */
-body:has(dialog[open]) :is(.sky, .sky *, .sky::before, .sky::after, .sky *::before, .sky *::after) { animation-play-state: paused !important; }
+/* while a pop-up is open the desktop behind it is dimmed and blurred: stop its animations (they start again on close).
+   Stopped, not paused: a paused animation still keeps ~70 separate layers the browser re-checks every frame, which
+   made dragging a photo in the editor stutter. (The fairy's glitter is stopped the same way from app.js.) */
+/* (::before/::after can't go inside :is(), so they're listed one by one: the full-screen fog is .sky::before) */
+body:has(dialog[open]) :is(.sky, .desktop, .windows) *,
+body:has(dialog[open]) :is(.sky, .desktop, .windows) *::before,
+body:has(dialog[open]) :is(.sky, .desktop, .windows) *::after,
+body:has(dialog[open]) .sky, body:has(dialog[open]) .sky::before, body:has(dialog[open]) .sky::after { animation: none !important; }

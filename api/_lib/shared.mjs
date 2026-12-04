@@ -22,3 +22,10 @@ export const ACCESS = process.env.WISH_BLOB_ACCESS === 'public' ? 'public' : 'pr
 // Paths inside the Blob store (the copy script uses the same ones)
 export const STATE_PATH = 'wishlist/state.json';
 export const imgPath = (k) => `wish-images/${k}`;
+
+// a storage write that failed: busy (rate-limited) answers 429 so the page waits and tries again
+export function writeFailed(err) {
+  const busy = /too many|rate.?limit|429/i.test(`${err && (err.name || '')} ${err && err.message}`);
+  console.error('blob write failed:', err);
+  return json({ error: busy ? 'the server is busy, trying again' : 'could not store it' }, busy ? 429 : 503);
+}
