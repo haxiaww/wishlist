@@ -348,7 +348,8 @@ select option { background: var(--velvet); }
   background: radial-gradient(circle at 50% 40%, #3b1d55, #12061c);
 }
 .pic.oval { border-radius: 50%; }
-.pic img { width: 100%; height: 100%; object-fit: cover; }
+/* pinned to fill the opening exactly (as a grid item it grew to the photo's own shape and ignored the crop) */
+.pic img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
 .frame-img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .nopic { font-size: 3rem; color: var(--lilac); opacity: .45; }
 .plaque {
@@ -430,7 +431,7 @@ dialog .drop {
   border: 0; border-radius: 0; background: none; aspect-ratio: 639 / 744; padding: 0;
 }
 dialog .drop::before {
-  content: ""; position: absolute; left: 19.8%; top: 15.7%; right: 17.8%; bottom: 16.7%; border-radius: 50%;
+  content: ""; position: absolute; left: 18.81%; top: 14.67%; right: 16.78%; bottom: 15.74%; border-radius: 50%;
   background: radial-gradient(circle at 50% 40%, #3b1d55, #12061c);
 }
 dialog .drop::after {
@@ -439,7 +440,8 @@ dialog .drop::after {
   filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .55));
 }
 dialog .drop .drop-hint { position: relative; z-index: 1; padding: 0 25%; font-size: .82rem; }
-dialog .drop img { inset: 15.7% 17.8% 16.7% 19.8%; width: 62.4%; height: 67.6%; z-index: 0; border-radius: 50%; object-fit: cover; }
+/* the same box as a wish card's photo (the baroque frame's hole + 2% each side, under the frame's lip), so the crop matches exactly */
+dialog .drop img { inset: 14.67% 16.78% 15.74% 18.81%; width: 64.41%; height: 69.59%; z-index: 0; border-radius: 50%; object-fit: cover; }
 dialog .drop.over::before, dialog .drop:hover::before { background: radial-gradient(circle at 50% 40%, #4b2a6a, #1a0a28); }
 dialog .drop-clear { z-index: 2; top: 8%; right: 8%; }
 .frame h2 {
@@ -590,7 +592,7 @@ dialog .dialog-actions {
 .pic img {
   filter: brightness(.78) saturate(.8) contrast(1.06);
   object-position: var(--px, 50%) var(--py, 50%); transform-origin: var(--px, 50%) var(--py, 50%);
-  transform: scale(calc(1.06 * var(--z, 1))) translate(calc(var(--mx) * -2%), calc(var(--my) * -2%));
+  transform: scale(var(--z, 1)) translate(calc(var(--mx) * -2%), calc(var(--my) * -2%)); /* same zoom as the editor; the tilt's shift stays under the frame's lip */
   transition: filter 1.1s ease;
 }
 .card:hover .pic img, .view-art .pic img { filter: brightness(.9) saturate(.92) contrast(1.08); }
